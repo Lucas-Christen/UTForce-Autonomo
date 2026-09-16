@@ -27,6 +27,18 @@ ekf_filter_node:
     odom0_relative: false
     odom0_queue_size: 10
 
+    # GNSS RTK simulado (gnss_sim): posicao absoluta x, y. Torna a pose observavel e limita a patinagem das rodas.
+    odom1: /gnss/odom
+    odom1_config: [true,  true,  false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    odom1_differential: false
+    odom1_relative: false
+    odom1_queue_size: 5
+    odom1_pose_rejection_threshold: 5.0
+
     # IMU: SOMENTE yaw rate. Fundir a_x (validacao 2026-09-16) produzia saltos de posicao de >100 m
     # (integracao dupla de aceleracao com covariancia zero na mensagem do Gazebo).
     imu0: /imu/data/cov             # via sensor_cov_relay

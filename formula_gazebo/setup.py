@@ -32,6 +32,7 @@ setup(
             'scorer = formula_gazebo.scorer:main',
             'sensor_cov_relay = formula_gazebo.sensor_cov_relay:main',
             'wheel_odometry = formula_gazebo.wheel_odometry:main',
+            'gnss_sim = formula_gazebo.gnss_sim:main',
         ],
     },
 )

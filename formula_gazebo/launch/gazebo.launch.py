@@ -3,8 +3,9 @@
 Args: rviz (true) | headless (false) | world (track) -> <formula_gazebo>/worlds/<world>.sdf; se existir
 <world>.yaml (gerado por gen_track), a pose de largada vem dele; senao (0, 0, 0.28, yaw 0).
       localization (ground_truth | ekf): ground_truth = /odom do Gazebo + odom_to_tf (padrao);
-      ekf = robot_localization (odometria de rodas + IMU com ruido) publica /odom e a TF; o ground truth
-      vai para /ground_truth/odom e o no localization_eval mede o erro (ATE).
+      ekf = robot_localization (odometria de rodas medida + giroscopio + GNSS RTK simulado) publica /odom e a TF;
+      o ground truth vai para /ground_truth/odom e o no localization_eval mede o erro (ATE).
+      gnss_sigma / gnss_dropout: realismo do GNSS simulado.
 O piloto autonomo NAO faz parte deste launch (ver formula_autonomy/launch/pilot.launch.py).
 """
 import os
@@ -76,6 +77,9 @@ def _setup(context):
                  parameters=[{'use_sim_time': True}]),
             Node(package='formula_gazebo', executable='wheel_odometry', name='wheel_odometry', output='screen',
                  parameters=[{'use_sim_time': True}]),
+            Node(package='formula_gazebo', executable='gnss_sim', name='gnss_sim', output='screen',
+                 parameters=[{'use_sim_time': True, 'sigma_xy': float(LaunchConfiguration('gnss_sigma').perform(context)),
+                              'rate_hz': 10.0, 'dropout_prob': float(LaunchConfiguration('gnss_dropout').perform(context))}]),
             Node(package='robot_localization', executable='ekf_node', name='ekf_filter_node', output='screen',
                  parameters=[ekf_config], remappings=[('/odometry/filtered', '/odom')]),
             Node(package='formula_gazebo', executable='localization_eval', name='localization_eval', output='screen',
@@ -106,6 +110,8 @@ def generate_launch_description():
                               description='Servidor Gazebo sem GUI (renderizacao headless), para testes/CI'),
         DeclareLaunchArgument('world', default_value='track',
                               description='Nome do mundo em formula_gazebo/worlds (sem .sdf): track, oval, autocross_a, skidpad, acceleration'),
+        DeclareLaunchArgument('gnss_sigma', default_value='0.05', description='Desvio-padrao (m) do GNSS simulado (RTK ~0.05; GNSS simples ~1.0)'),
+        DeclareLaunchArgument('gnss_dropout', default_value='0.0', description='Fracao de amostras GNSS perdidas (0-1)'),
         DeclareLaunchArgument('localization', default_value='ground_truth', choices=['ground_truth', 'ekf'],
                               description='Fonte de /odom e da TF odom->base_footprint'),
         DeclareLaunchArgument('scoring', default_value='false',

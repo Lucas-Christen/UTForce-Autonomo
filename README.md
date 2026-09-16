@@ -133,6 +133,8 @@ Args do `gazebo.launch.py`: `rviz`, `headless`, `world`, `localization` (`ground
 
 ## 📝 Histórico
 
+* **v2.3 (2026-09-16) — localização estável:** `wheel_odometry` (velocidade medida via `/joint_states`), `gnss_sim` (RTK simulado, `gnss_sigma`/`gnss_dropout`) fundido no EKF, `record_ekf_bag.sh` + `analyze_ekf_bag.py`. Causa raiz da divergência do EKF achada no bag: patinagem das rodas com o carro travado num cone — odometria de rodas sozinha é inobservável a isso; com GNSS o erro fica em 0,05 m (máx 0,17 m em 300 s).
+
 * **v2.2 (2026-09-16) — roadmap P0–P5:** teste de integração versionado + CI; telemetria e estudo A/B (atraso do atuador ≈ 0,6 s medido; `kus_estimator: vehicle` vira padrão); gerador de pistas FS (4 layouts + cones dinâmicos) e `world:=`; envelope de aderência único e limiares de curvatura parametrizados; localização por `robot_localization` (`localization:=ekf`) + correção por landmarks (`use_landmark_correction`); cor via câmera (`use_camera_color`); missões FS, EBS com latch e `scorer` de cones derrubados. Detalhes e resultados em `.integration/validation/` e na nota de registro no vault.
 
 * **v2.1 (2026-09-16) — correções de comportamento:**
