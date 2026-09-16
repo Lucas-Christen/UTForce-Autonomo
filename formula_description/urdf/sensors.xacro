@@ -1,0 +1,228 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ================= LiDAR 3D (topo do santantonio) ================= -->
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://formula_description/meshes/lidar.stl" scale="${mesh_scale}"/>
+      </geometry>
+      <material name="sensor_blue"/>
+    </visual>
+    <!-- Mastro estrutural -->
+    <visual>
+      <origin xyz="0 0 -0.142" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.030" length="0.284"/>
+      </geometry>
+      <material name="carbon_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.038" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.045" length="0.075"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.85"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="chassis_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="-0.150 0.0 0.980" rpy="0 0.0 0"/>
+  </joint>
+
+  <link name="lidar_laser_frame"/>
+  <joint name="lidar_laser_joint" type="fixed">
+    <parent link="lidar_link"/>
+    <child link="lidar_laser_frame"/>
+    <origin xyz="0 0 0.040" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.141592</min_angle>
+            <max_angle>3.141592</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>24</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.55</min_angle>
+            <max_angle>0.18</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.20</min>
+          <max>30.0</max>
+          <resolution>0.02</resolution>
+        </range>
+      </ray>
+      <always_on>1</always_on>
+      <update_rate>10</update_rate>
+      <visualize>false</visualize>
+      <topic>/lidar</topic>
+    </sensor>
+  </gazebo>
+
+  <!-- ================= Camera frontal (bico) ================= -->
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://formula_description/meshes/camera.stl" scale="${mesh_scale}"/>
+      </geometry>
+      <material name="aluminum_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.036 0.175 0.032"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.35"/>
+      <inertia ixx="0.0005" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.0005"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="chassis_link"/>
+    <child link="camera_link"/>
+    <origin xyz="1.360 0.0 0.260" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Frame optico (REP-104: Z para frente, X direita, Y baixo) -->
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <gazebo reference="camera_link">
+    <sensor name="camera" type="camera">
+      <gz_frame_id>camera_link</gz_frame_id>
+      <camera>
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>360</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>80.0</far>
+        </clip>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>15</update_rate>
+      <visualize>false</visualize>
+      <topic>/camera/image_raw</topic>
+    </sensor>
+  </gazebo>
+
+  <!-- ================= Anel de proximidade (altura de para-choque) ================= -->
+  <!-- Pucks puramente visuais indicando os 10 setores do anel -->
+  <xacro:macro name="proximity_puck" params="prefix x y z yaw">
+    <link name="prox_${prefix}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.022" length="0.025"/>
+        </geometry>
+        <material name="carbon_black"/>
+      </visual>
+      <visual>
+        <origin xyz="0.012 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry>
+          <cylinder radius="0.012" length="0.005"/>
+        </geometry>
+        <material name="sensor_blue"/>
+      </visual>
+    </link>
+    <joint name="prox_${prefix}_joint" type="fixed">
+      <parent link="chassis_link"/>
+      <child link="prox_${prefix}_link"/>
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 ${yaw}"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:proximity_puck prefix="front_left"  x="1.420" y="0.220"  z="0.140" yaw="0.0"/>
+  <xacro:proximity_puck prefix="front_right" x="1.420" y="-0.220" z="0.140" yaw="0.0"/>
+  <xacro:proximity_puck prefix="diag_fl"     x="1.320" y="0.580"  z="0.140" yaw="${pi/4}"/>
+  <xacro:proximity_puck prefix="diag_fr"     x="1.320" y="-0.580" z="0.140" yaw="${-pi/4}"/>
+  <xacro:proximity_puck prefix="side_left"   x="0.000" y="0.650"  z="0.160" yaw="${pi/2}"/>
+  <xacro:proximity_puck prefix="side_right"  x="0.000" y="-0.650" z="0.160" yaw="${-pi/2}"/>
+  <xacro:proximity_puck prefix="diag_rl"     x="-0.850" y="0.580" z="0.160" yaw="${3*pi/4}"/>
+  <xacro:proximity_puck prefix="diag_rr"     x="-0.850" y="-0.580" z="0.160" yaw="${-3*pi/4}"/>
+  <xacro:proximity_puck prefix="rear_left"   x="-1.150" y="0.280" z="0.160" yaw="${pi}"/>
+  <xacro:proximity_puck prefix="rear_right"  x="-1.150" y="-0.280" z="0.160" yaw="${-pi}"/>
+
+  <!-- Sensor real: um unico gpu_lidar 360 graus de 1 camada no bico -->
+  <link name="proximity_sensor_link"/>
+  <joint name="proximity_sensor_joint" type="fixed">
+    <parent link="chassis_link"/>
+    <child link="proximity_sensor_link"/>
+    <origin xyz="1.440 0.0 0.140" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="proximity_sensor_link">
+    <sensor name="proximity_scan" type="gpu_lidar">
+      <gz_frame_id>proximity_sensor_link</gz_frame_id>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>180</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.141592</min_angle>
+            <max_angle>3.141592</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.10</min>
+          <max>4.50</max>
+          <resolution>0.01</resolution>
+        </range>
+      </ray>
+      <always_on>1</always_on>
+      <update_rate>20</update_rate>
+      <visualize>false</visualize>
+      <topic>/sensors/proximity_scan</topic>
+    </sensor>
+  </gazebo>
+
+  <!-- ================= IMU 6-DOF no CG ================= -->
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="chassis_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.0 0.0 0.250" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <gz_frame_id>imu_link</gz_frame_id>
+      <always_on>1</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <topic>/imu/data</topic>
+    </sensor>
+  </gazebo>
+
+</robot>

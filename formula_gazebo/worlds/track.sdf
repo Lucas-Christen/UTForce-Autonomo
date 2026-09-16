@@ -1,0 +1,2196 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="formula_track">
+
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Plugins Essenciais do Gazebo Harmonic -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+
+    <!-- Sol e Luz Ambiente -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 50 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.4 0.4 0.4 1</specular>
+      <direction>-0.5 0.3 -0.9</direction>
+    </light>
+
+    <!-- Solo / Asfalto de Corrida -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>150 150</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>150 150</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.22 0.22 0.24 1</ambient>
+            <diffuse>0.25 0.25 0.27 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Cones da Pista Formula Student -->
+    
+    <model name='cone_bot_l_0'>
+      <static>true</static>
+      <pose>-12.000 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_0'>
+      <static>true</static>
+      <pose>-12.000 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_l_1'>
+      <static>true</static>
+      <pose>-9.500 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_1'>
+      <static>true</static>
+      <pose>-9.500 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_l_2'>
+      <static>true</static>
+      <pose>-7.000 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_2'>
+      <static>true</static>
+      <pose>-7.000 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_l_3'>
+      <static>true</static>
+      <pose>-4.500 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_3'>
+      <static>true</static>
+      <pose>-4.500 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_l_4'>
+      <static>true</static>
+      <pose>-2.000 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_4'>
+      <static>true</static>
+      <pose>-2.000 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_l_5'>
+      <static>true</static>
+      <pose>0.500 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>1.0 0.4 0.0 1</ambient>
+            <diffuse>1.0 0.4 0.0 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_5'>
+      <static>true</static>
+      <pose>0.500 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>1.0 0.4 0.0 1</ambient>
+            <diffuse>1.0 0.4 0.0 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_l_6'>
+      <static>true</static>
+      <pose>3.000 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_6'>
+      <static>true</static>
+      <pose>3.000 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_l_7'>
+      <static>true</static>
+      <pose>5.500 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_7'>
+      <static>true</static>
+      <pose>5.500 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_l_8'>
+      <static>true</static>
+      <pose>8.000 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_8'>
+      <static>true</static>
+      <pose>8.000 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_l_9'>
+      <static>true</static>
+      <pose>10.500 1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_bot_r_9'>
+      <static>true</static>
+      <pose>10.500 -1.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_l_10'>
+      <static>true</static>
+      <pose>15.152 2.299 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_r_10'>
+      <static>true</static>
+      <pose>16.264 -1.125 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_l_11'>
+      <static>true</static>
+      <pose>17.995 3.748 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_r_11'>
+      <static>true</static>
+      <pose>20.111 0.836 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_l_12'>
+      <static>true</static>
+      <pose>20.252 6.005 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_r_12'>
+      <static>true</static>
+      <pose>23.164 3.889 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_l_13'>
+      <static>true</static>
+      <pose>21.701 8.848 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_r_13'>
+      <static>true</static>
+      <pose>25.125 7.736 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_l_14'>
+      <static>true</static>
+      <pose>22.200 12.000 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_r_14'>
+      <static>true</static>
+      <pose>25.800 12.000 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_l_15'>
+      <static>true</static>
+      <pose>21.701 15.152 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_r_15'>
+      <static>true</static>
+      <pose>25.125 16.264 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_l_16'>
+      <static>true</static>
+      <pose>20.252 17.995 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_r_16'>
+      <static>true</static>
+      <pose>23.164 20.111 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_l_17'>
+      <static>true</static>
+      <pose>17.995 20.252 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_r_17'>
+      <static>true</static>
+      <pose>20.111 23.164 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_l_18'>
+      <static>true</static>
+      <pose>15.152 21.701 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t1_r_18'>
+      <static>true</static>
+      <pose>16.264 25.125 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_19'>
+      <static>true</static>
+      <pose>12.000 25.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_19'>
+      <static>true</static>
+      <pose>12.000 22.200 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_20'>
+      <static>true</static>
+      <pose>9.500 27.018 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_20'>
+      <static>true</static>
+      <pose>9.500 23.418 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_21'>
+      <static>true</static>
+      <pose>7.000 27.732 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_21'>
+      <static>true</static>
+      <pose>7.000 24.132 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_22'>
+      <static>true</static>
+      <pose>4.500 27.648 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_22'>
+      <static>true</static>
+      <pose>4.500 24.048 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_23'>
+      <static>true</static>
+      <pose>2.000 26.800 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_23'>
+      <static>true</static>
+      <pose>2.000 23.200 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_24'>
+      <static>true</static>
+      <pose>-0.500 25.539 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_24'>
+      <static>true</static>
+      <pose>-0.500 21.939 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_25'>
+      <static>true</static>
+      <pose>-3.000 24.386 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_25'>
+      <static>true</static>
+      <pose>-3.000 20.786 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_26'>
+      <static>true</static>
+      <pose>-5.500 23.817 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_26'>
+      <static>true</static>
+      <pose>-5.500 20.217 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_27'>
+      <static>true</static>
+      <pose>-8.000 24.068 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_27'>
+      <static>true</static>
+      <pose>-8.000 20.468 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_l_28'>
+      <static>true</static>
+      <pose>-10.500 25.035 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_top_r_28'>
+      <static>true</static>
+      <pose>-10.500 21.435 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_l_29'>
+      <static>true</static>
+      <pose>-15.152 21.701 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_r_29'>
+      <static>true</static>
+      <pose>-16.264 25.125 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_l_30'>
+      <static>true</static>
+      <pose>-17.995 20.252 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_r_30'>
+      <static>true</static>
+      <pose>-20.111 23.164 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_l_31'>
+      <static>true</static>
+      <pose>-20.252 17.995 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_r_31'>
+      <static>true</static>
+      <pose>-23.164 20.111 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_l_32'>
+      <static>true</static>
+      <pose>-21.701 15.152 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_r_32'>
+      <static>true</static>
+      <pose>-25.125 16.264 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_l_33'>
+      <static>true</static>
+      <pose>-22.200 12.000 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_r_33'>
+      <static>true</static>
+      <pose>-25.800 12.000 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_l_34'>
+      <static>true</static>
+      <pose>-21.701 8.848 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_r_34'>
+      <static>true</static>
+      <pose>-25.125 7.736 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_l_35'>
+      <static>true</static>
+      <pose>-20.252 6.005 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_r_35'>
+      <static>true</static>
+      <pose>-23.164 3.889 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_l_36'>
+      <static>true</static>
+      <pose>-17.995 3.748 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_r_36'>
+      <static>true</static>
+      <pose>-20.111 0.836 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_l_37'>
+      <static>true</static>
+      <pose>-15.152 2.299 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 0.95 1</ambient>
+            <diffuse>0.05 0.35 0.95 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name='cone_t2_r_37'>
+      <static>true</static>
+      <pose>-16.264 -1.125 0.15 0 0 0</pose>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <cone>
+              <radius>0.12</radius>
+              <length>0.30</length>
+            </cone>
+          </geometry>
+          <material>
+            <ambient>0.95 0.85 0.05 1</ambient>
+            <diffuse>0.95 0.85 0.05 1</diffuse>
+            <specular>0.3 0.3 0.3 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+
+  </world>
+</sdf>

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!--
+  Monoposto Formula Student Driverless - arquivo raiz do modelo.
+  Cada aspecto do veiculo vive em um xacro proprio:
+    materials.xacro        cores usadas pelo RViz
+    chassis.xacro          base_footprint / base_link / chassis_link
+    wheels.xacro           macros de roda traseira (tracao) e dianteira (estercamento)
+    sensors.xacro          LiDAR 3D, camera, anel de proximidade, IMU (links + sensores gz)
+    gazebo_plugins.xacro   AckermannSteering, OdometryPublisher, JointStatePublisher, atrito
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="formula_car">
+
+  <!-- Parametros geometricos compartilhados -->
+  <xacro:property name="wheelbase"        value="1.60"/>
+  <xacro:property name="wheel_radius"     value="0.255"/>
+  <xacro:property name="front_half_track" value="0.610"/>
+  <xacro:property name="rear_half_track"  value="0.625"/>
+  <xacro:property name="steer_limit"      value="0.45"/>
+  <xacro:property name="mesh_scale"       value="0.001 0.001 0.001"/>
+
+  <xacro:include filename="$(find formula_description)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find formula_description)/urdf/chassis.xacro"/>
+  <xacro:include filename="$(find formula_description)/urdf/wheels.xacro"/>
+  <xacro:include filename="$(find formula_description)/urdf/sensors.xacro"/>
+  <xacro:include filename="$(find formula_description)/urdf/gazebo_plugins.xacro"/>
+
+  <xacro:rear_wheel  prefix="rl" y_offset="${rear_half_track}"/>
+  <xacro:rear_wheel  prefix="rr" y_offset="${-rear_half_track}"/>
+  <xacro:front_wheel prefix="fl" y_offset="${front_half_track}"/>
+  <xacro:front_wheel prefix="fr" y_offset="${-front_half_track}"/>
+
+</robot>

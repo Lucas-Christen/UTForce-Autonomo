@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Roda traseira (tracao): junta continua direto em base_link -->
+  <xacro:macro name="rear_wheel" params="prefix y_offset">
+    <link name="wheel_${prefix}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://formula_description/meshes/wheel.stl" scale="${mesh_scale}"/>
+        </geometry>
+        <material name="tire_rubber"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="0.22"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="9.5"/>
+        <inertia ixx="0.25" ixy="0" ixz="0" iyy="0.45" iyz="0" izz="0.25"/>
+      </inertial>
+    </link>
+
+    <joint name="wheel_${prefix}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="wheel_${prefix}_link"/>
+      <origin xyz="${-wheelbase/2} ${y_offset} ${wheel_radius}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="2000.0" velocity="100.0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Roda dianteira (estercamento): link de kingpin virtual + roda -->
+  <xacro:macro name="front_wheel" params="prefix y_offset">
+    <link name="steer_${prefix}_link">
+      <inertial>
+        <mass value="2.0"/>
+        <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+      </inertial>
+    </link>
+
+    <joint name="steer_${prefix}_joint" type="revolute">
+      <parent link="base_link"/>
+      <child link="steer_${prefix}_link"/>
+      <origin xyz="${wheelbase/2} ${y_offset} ${wheel_radius}" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${-steer_limit}" upper="${steer_limit}" effort="400.0" velocity="8.0"/>
+    </joint>
+
+    <link name="wheel_${prefix}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://formula_description/meshes/wheel.stl" scale="${mesh_scale}"/>
+        </geometry>
+        <material name="tire_rubber"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="0.18"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="8.5"/>
+        <inertia ixx="0.22" ixy="0" ixz="0" iyy="0.40" iyz="0" izz="0.22"/>
+      </inertial>
+    </link>
+
+    <joint name="wheel_${prefix}_joint" type="continuous">
+      <parent link="steer_${prefix}_link"/>
+      <child link="wheel_${prefix}_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="2000.0" velocity="100.0"/>
+    </joint>
+  </xacro:macro>
+
+</robot>
