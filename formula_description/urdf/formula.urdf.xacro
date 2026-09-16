@@ -17,6 +17,9 @@
   <xacro:property name="rear_half_track"  value="0.625"/>
   <xacro:property name="steer_limit"      value="0.45"/>
   <xacro:property name="mesh_scale"       value="0.001 0.001 0.001"/>
+  <!-- sensor_noise:=true adiciona ruido gaussiano a IMU (usado com localization:=ekf) -->
+  <xacro:arg name="sensor_noise" default="false"/>
+  <xacro:property name="sensor_noise" value="$(arg sensor_noise)"/>
 
   <xacro:include filename="$(find formula_description)/urdf/materials.xacro"/>
   <xacro:include filename="$(find formula_description)/urdf/chassis.xacro"/>

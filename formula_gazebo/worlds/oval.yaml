@@ -1,0 +1,12 @@
+name: oval
+description: "Oval de referencia (2 retas + 2 semicirculos R~12 m)"
+closed: true
+length_m: 119.85
+track_width_m: 3.60
+min_radius_m: 8.03
+cones: {blue: 40, yellow: 40, orange: 2}
+start_pose:
+  x: 0.218
+  y: -0.001
+  z: 0.28
+  yaw: -0.0057

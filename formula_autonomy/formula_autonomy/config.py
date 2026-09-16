@@ -8,6 +8,24 @@ from typing import List
 
 
 @dataclass
+class FrictionEnvelope:
+    """Envelope de aderencia unico, usado pelo modelo online (VehiclePhysics) e pelo perfil offline da racing line.
+
+    a_lat_max = mu * g * lateral_margin ; a_brake_max / a_accel_max limitam os passos backward/forward do perfil.
+    """
+    mu: float = 1.35
+    lateral_margin: float = 0.82            # fracao do limite de aderencia usada em curva (Kamm)
+    a_brake_max: float = 2.8                # m/s^2, frenagem no perfil de velocidade
+    a_accel_max: float = 1.8                # m/s^2, aceleracao no perfil de velocidade
+    v_profile_min: float = 2.2              # m/s, piso do perfil de velocidade da racing line
+    v_profile_max: float = 3.8              # m/s, teto do perfil de velocidade da racing line
+
+    @property
+    def a_lat_max(self) -> float:
+        return self.mu * 9.81 * self.lateral_margin
+
+
+@dataclass
 class VehicleParams:
     """Geometria e massa usadas pelo modelo de dinamica veicular."""
     wheelbase: float = 1.60
@@ -15,9 +33,8 @@ class VehicleParams:
     mass: float = 278.0
     cg_height: float = 0.25
     weight_dist_front: float = 0.45
-    mu_base: float = 1.35
-    friction_safety_margin: float = 0.82
     max_steer: float = 0.44
+    steer_lead_time: float = 0.0            # s; >0 ativa a compensacao de avanco do atuador (atraso medido ~0.6 s)
 
 
 @dataclass
@@ -48,6 +65,12 @@ class PilotConfig:
     lookahead_max_racing: float = 3.0
     crawl_lookahead: float = 2.4
 
+    # Limiares de curvatura (kappa REAL, 1/R em m^-1) — reavaliados na v2.3 apos a correcao de Menger
+    curvature_corner_threshold: float = 0.04    # acima disto (R < 25 m) o piloto antecipa frenagem de curva
+    curvature_speed_limit_threshold: float = 0.02   # acima disto o perfil G-G aplica v = sqrt(a_lat/kappa)
+    curvature_severity_ref: float = 0.16        # kappa do Pure Pursuit que conta como severidade 1.0
+    curvature_cap: float = 0.65                 # cap de kappa nas estimativas (R >= 1.5 m)
+
     # Gravacao da centerline na volta 1
     centerline_record_spacing: float = 0.3
 
@@ -58,17 +81,38 @@ class PilotConfig:
 
     # Calibracao online do gradiente de subesterco na volta 1
     kus_online_calibration: bool = True
-    kus_estimator: str = 'tracking_trim'     # 'tracking_trim' (padrao, comprovado) | 'vehicle' (fisico, experimental)
+    kus_estimator: str = 'vehicle'           # 'vehicle' (fisico: curvatura realizada; padrao desde v2.2, A/B 2026-09-16) | 'tracking_trim'
+
+    # Missao (P5): endurance (sem limite, historico) | trackdrive | autocross | skidpad | acceleration
+    mission: str = 'endurance'
+    mission_laps: int = -1                   # -1 = padrao da missao (trackdrive 10, autocross 1, skidpad 4)
+    mission_stop_distance: float = 30.0      # m apos a linha para parar (regra FS)
 
     # Anti-stuck
     recovery_max_attempts: int = 3
     recovery_safe_stop_duration: float = 5.0
+    recovery_safe_stop_latch: bool = False   # true = SAFE_STOP definitivo (EBS): nao retoma sozinho
+
+    # Localizacao por landmarks (P3-B): corrige a pose odom->map alinhando cones observados ao mapa da volta 1.
+    use_landmark_correction: bool = False
+    landmark_gate: float = 1.0               # m, raio de associacao
+    landmark_min_obs: int = 3                # observacoes minimas para um cone virar landmark confiavel
+    landmark_min_pairs: int = 4
+    landmark_correction_gain: float = 0.3    # fracao da correcao aplicada por ciclo (filtro)
+
+    # Percepcao: classificacao de cor via camera (P4). Sem camera/imagem recente cai na geometria (sinal de y).
+    use_camera_color: bool = False
+    camera_color_max_age: float = 0.15       # s; imagem mais velha que isso e ignorada
+
+    # Telemetria CSV para analise offline ('' = desligado)
+    telemetry_csv: str = ''
 
     # Temporizacao
     control_period: float = 0.033
     telemetry_period: float = 1.0
 
     vehicle: VehicleParams = field(default_factory=VehicleParams)
+    friction: FrictionEnvelope = field(default_factory=FrictionEnvelope)
 
 
 def _declare_and_get(node, name, default):
@@ -81,11 +125,14 @@ def load_config_from_node(node) -> PilotConfig:
     """Declara cada campo como parametro ROS (com o padrao do dataclass) e devolve o PilotConfig."""
     cfg = PilotConfig()
     for f in fields(PilotConfig):
-        if f.name == 'vehicle':
+        if f.name in ('vehicle', 'friction'):
             continue
         value = _declare_and_get(node, f.name, getattr(cfg, f.name))
         setattr(cfg, f.name, list(value) if isinstance(value, (list, tuple)) else value)
     for f in fields(VehicleParams):
         value = _declare_and_get(node, f'vehicle.{f.name}', getattr(cfg.vehicle, f.name))
         setattr(cfg.vehicle, f.name, value)
+    for f in fields(FrictionEnvelope):
+        value = _declare_and_get(node, f'friction.{f.name}', getattr(cfg.friction, f.name))
+        setattr(cfg.friction, f.name, value)
     return cfg

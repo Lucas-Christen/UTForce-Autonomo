@@ -118,7 +118,22 @@ Todos os parâmetros (velocidades, lookahead, geometria do veículo, cronômetro
 
 ---
 
+## 🧪 Ferramentas de teste e pistas
+
+```bash
+tools/integration_test.sh --duration 240 --min-laps 2            # Gazebo headless + piloto → .integration/<ts>/summary.json
+tools/integration_test.sh --world autocross_a --duration 330     # outra pista
+tools/integration_test.sh --gazebo-args "localization:=ekf"      # EKF (robot_localization) no lugar do ground truth
+tools/kus_ab_study.sh --runs 2 --duration 150                    # A/B do estimador de K_us com telemetria
+ros2 run formula_gazebo gen_track --layout autocross_a --out-dir formula_gazebo/worlds   # oval | autocross_a | skidpad | acceleration
+python3 tools/analyze_tracking.py <telemetria.csv> <pilot.log>   # atraso do atuador, saturação do FB, erro lateral
+```
+
+Args do `gazebo.launch.py`: `rviz`, `headless`, `world`, `localization` (`ground_truth`|`ekf`), `scoring`. Parâmetros novos do piloto em `pilot.yaml`: `kus_estimator`, `vehicle.steer_lead_time`, `friction.*`, `curvature_*`, `use_landmark_correction`, `use_camera_color`, `mission`, `recovery_safe_stop_latch`, `telemetry_csv`.
+
 ## 📝 Histórico
+
+* **v2.2 (2026-09-16) — roadmap P0–P5:** teste de integração versionado + CI; telemetria e estudo A/B (atraso do atuador ≈ 0,6 s medido; `kus_estimator: vehicle` vira padrão); gerador de pistas FS (4 layouts + cones dinâmicos) e `world:=`; envelope de aderência único e limiares de curvatura parametrizados; localização por `robot_localization` (`localization:=ekf`) + correção por landmarks (`use_landmark_correction`); cor via câmera (`use_camera_color`); missões FS, EBS com latch e `scorer` de cones derrubados. Detalhes e resultados em `.integration/validation/` e na nota de registro no vault.
 
 * **v2.1 (2026-09-16) — correções de comportamento:**
   * `/cmd_vel.angular.z` agora é **taxa de guinada** (Twist padrão) em piloto, simulador cinemático e HUD; antes carregava o ângulo de volante e o plugin `AckermannSteering` esterçava $v/L$ vezes mais que o pretendido.

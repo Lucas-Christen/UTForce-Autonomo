@@ -17,9 +17,17 @@ from scipy.optimize import minimize
 import math
 
 class RacingLineOptimizer:
-    def __init__(self, track_half_width=1.80, safety_margin=1.05):
+    def __init__(self, track_half_width=1.80, safety_margin=1.05, a_lat_max=None, a_brake=2.8, a_accel=1.8,
+                 v_min=2.2, v_max=3.8, curvature_speed_limit_threshold=0.02):
         self.track_half_width = track_half_width
         self.safety_margin = safety_margin
+        # Envelope de aderencia (compartilhado com VehiclePhysics via FrictionEnvelope); padrao historico 1.10*g*0.65
+        self.a_lat_max = float(a_lat_max) if a_lat_max is not None else 1.10 * 9.81 * 0.65
+        self.a_brake = float(a_brake)
+        self.a_accel = float(a_accel)
+        self.v_min = float(v_min)
+        self.v_max = float(v_max)
+        self.kappa_speed_threshold = float(curvature_speed_limit_threshold)
         # Margem de segurança lateral estrita:
         # Pista: 1.80m | Carro + rodas esterçadas: 0.83m | Folga mínima do cone: 0.22m
         # max_offset = 1.80 - 1.05 = 0.75m (impede qualquer toque no cone!)
@@ -204,22 +212,25 @@ class RacingLineOptimizer:
 
         return curvatures
 
-    def profile_velocities(self, pts, curvatures, mu=1.10, v_min=2.2, v_max=3.8, a_brake=2.8, a_accel=1.8):
+    def profile_velocities(self, pts, curvatures, v_min=None, v_max=None, a_brake=None, a_accel=None):
         """
         Perfilador de Velocidade FSD Baseado em Física (Círculo de Aderência G-G):
-        1. Limite lateral dos pneus: v_lat = sqrt(mu * g / kappa)
+        1. Limite lateral dos pneus: v_lat = sqrt(a_lat_max / kappa)  (a_lat_max do FrictionEnvelope)
         2. Backward pass: ponto de frenagem retropropagado a partir dos ápices
         3. Forward pass: aceleração progressiva na saída das curvas
         """
         n = len(pts)
-        g = 9.81
-        a_lat_max = mu * g * 0.65  # Margem segura de aceleração lateral (~7.3 m/s^2)
+        a_lat_max = self.a_lat_max
+        v_min = self.v_min if v_min is None else v_min
+        v_max = self.v_max if v_max is None else v_max
+        a_brake = self.a_brake if a_brake is None else a_brake
+        a_accel = self.a_accel if a_accel is None else a_accel
 
         # 1. Velocidade limite em curva (limite de aderência estrito)
         v_corner_limit = np.zeros(n)
         for i in range(n):
             k = curvatures[i]
-            if k > 0.02:
+            if k > self.kappa_speed_threshold:
                 v_limit = math.sqrt(a_lat_max / k)
                 v_corner_limit[i] = max(v_min, min(v_max, v_limit))
             else:

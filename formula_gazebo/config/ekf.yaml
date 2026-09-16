@@ -1,0 +1,58 @@
+# robot_localization ekf_node: odometria de rodas (plugin AckermannSteering) + IMU -> odom -> base_footprint
+ekf_filter_node:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 50.0
+    sensor_timeout: 0.2
+    two_d_mode: true
+    publish_tf: true
+    publish_acceleration: false
+    print_diagnostics: false
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # Odometria de rodas: SOMENTE vx. A guinada do plugin Ackermann e v*tan(delta)/L (superestima em curva) e a
+    # mensagem do Gazebo vem com covariancia zero -> o filtro confiaria nela e divergiria (validacao 2026-09-16:
+    # erro de yaw ~0.25 graus/s). Guinada vem exclusivamente do giroscopio.
+    odom0: /odom_wheel/cov          # via sensor_cov_relay (covariancia realista)
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  false, false,
+                   false, false, false,
+                   false, false, false]
+    odom0_differential: false
+    odom0_relative: false
+    odom0_queue_size: 10
+
+    # IMU: SOMENTE yaw rate. Fundir a_x (validacao 2026-09-16) produzia saltos de posicao de >100 m
+    # (integracao dupla de aceleracao com covariancia zero na mensagem do Gazebo).
+    imu0: /imu/data/cov             # via sensor_cov_relay
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+    imu0_differential: false
+    imu0_relative: false
+    imu0_remove_gravitational_acceleration: true
+    imu0_queue_size: 20
+
+    # Ruido de processo (diagonal 15x15: x y z roll pitch yaw vx vy vz vroll vpitch vyaw ax ay az)
+    process_noise_covariance: [0.02, 0.0,  0.0, 0.0, 0.0, 0.0,   0.0,  0.0,  0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.02, 0.0, 0.0, 0.0, 0.0,   0.0,  0.0,  0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.06,0.0, 0.0, 0.0,   0.0,  0.0,  0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.03,0.0, 0.0,   0.0,  0.0,  0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.03,0.0,   0.0,  0.0,  0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.05,  0.0,  0.0,  0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.0,   0.1,  0.0,  0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.0,   0.0,  0.1,  0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.0,   0.0,  0.0,  0.04,0.0, 0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.0,   0.0,  0.0,  0.0, 0.01,0.0, 0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.0,   0.0,  0.0,  0.0, 0.0, 0.01,0.0,  0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.0,   0.0,  0.0,  0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.0,   0.0,  0.0,  0.0, 0.0, 0.0, 0.0,  0.1, 0.0, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.0,   0.0,  0.0,  0.0, 0.0, 0.0, 0.0,  0.0, 0.1, 0.0,
+                               0.0,  0.0,  0.0, 0.0, 0.0, 0.0,   0.0,  0.0,  0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.05]

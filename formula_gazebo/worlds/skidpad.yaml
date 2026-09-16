@@ -1,0 +1,12 @@
+name: skidpad
+description: "Skidpad: 8 com circulos de R=9.125 m"
+closed: false
+length_m: 180.36
+track_width_m: 3.00
+min_radius_m: 9.12
+cones: {blue: 48, yellow: 48, orange: 2}
+start_pose:
+  x: 0.000
+  y: -22.000
+  z: 0.28
+  yaw: 1.5708

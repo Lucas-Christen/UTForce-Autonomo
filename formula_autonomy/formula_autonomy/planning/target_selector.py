@@ -107,7 +107,7 @@ def select_cone_target(triangulated_pts: Optional[Sequence[Point2D]], left: Sequ
 
 
 def estimate_upcoming_curvature(points: Optional[Sequence[Point2D]], start_dist: float = 1.0,
-                                end_dist: float = 6.5) -> Tuple[float, float]:
+                                end_dist: float = 6.5, kappa_cap: float = 0.65) -> Tuple[float, float]:
     """Curvatura (Menger em 3 pontos) e distancia ate a curva a partir da centerline de Delaunay."""
     if points is None or len(points) < 3:
         return 0.0, end_dist
@@ -118,7 +118,7 @@ def estimate_upcoming_curvature(points: Optional[Sequence[Point2D]], start_dist:
             ld_sq = p_far[0] ** 2 + p_far[1] ** 2
             if ld_sq > 0.4:
                 k_est = 2.0 * abs(p_far[1]) / ld_sq
-                return min(0.65, float(k_est)), float(math.hypot(p_far[0], p_far[1]))
+                return min(kappa_cap, float(k_est)), float(math.hypot(p_far[0], p_far[1]))
         return 0.0, end_dist
 
     p1 = pts_ahead[0]
@@ -130,7 +130,7 @@ def estimate_upcoming_curvature(points: Optional[Sequence[Point2D]], start_dist:
     if d1 > 0.15 and d2 > 0.15 and chord > 0.20:
         kappa = menger_curvature(p1, p2, p3)
         if kappa > 0.0:
-            return min(0.65, float(kappa)), float(math.hypot(p1[0], p1[1]))
+            return min(kappa_cap, float(kappa)), float(math.hypot(p1[0], p1[1]))
     return 0.0, end_dist
 
 

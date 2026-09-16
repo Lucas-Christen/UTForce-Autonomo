@@ -13,7 +13,7 @@ setup(
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
-        (os.path.join('share', package_name, 'worlds'), glob('worlds/*.sdf')),
+        (os.path.join('share', package_name, 'worlds'), glob('worlds/*.sdf') + glob('worlds/*.yaml')),
         (os.path.join('share', package_name, 'config'), glob('config/*.yaml')),
     ],
     install_requires=['setuptools'],
@@ -27,6 +27,10 @@ setup(
         'console_scripts': [
             'odom_to_tf = formula_gazebo.odom_to_tf:main',
             'kinematic_car_sim = formula_gazebo.kinematic_car_sim:main',
+            'gen_track = formula_gazebo.track_generator:main',
+            'localization_eval = formula_gazebo.localization_eval:main',
+            'scorer = formula_gazebo.scorer:main',
+            'sensor_cov_relay = formula_gazebo.sensor_cov_relay:main',
         ],
     },
 )

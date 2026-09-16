@@ -1,0 +1,12 @@
+name: autocross_a
+description: "Autocross: curva larga, chicane, slalom e hairpin R~4.5 m"
+closed: true
+length_m: 184.87
+track_width_m: 3.20
+min_radius_m: 4.41
+cones: {blue: 56, yellow: 56, orange: 2}
+start_pose:
+  x: 0.000
+  y: 0.000
+  z: 0.28
+  yaw: -0.0480

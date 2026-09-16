@@ -1,0 +1,1748 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="formula_track">
+    <physics name="2ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 50 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.4 0.4 0.4 1</specular>
+      <direction>-0.5 0.3 -0.9</direction>
+    </light>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>400 400</size></plane></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>400 400</size></plane></geometry>
+          <material><ambient>0.22 0.22 0.24 1</ambient><diffuse>0.25 0.25 0.27 1</diffuse><specular>0.1 0.1 0.1 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Pista 'autocross_a': Autocross: curva larga, chicane, slalom e hairpin R~4.5 m | 56 azuis, 56 amarelos, 2 laranjas | 184.9 m -->
+    <model name='cone_blue_0'>
+      <static>true</static>
+      <pose>0.077 1.598 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_1'>
+      <static>true</static>
+      <pose>4.518 1.458 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_2'>
+      <static>true</static>
+      <pose>8.953 1.470 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_3'>
+      <static>true</static>
+      <pose>13.365 1.700 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_4'>
+      <static>true</static>
+      <pose>17.724 2.136 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_5'>
+      <static>true</static>
+      <pose>21.710 3.123 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_6'>
+      <static>true</static>
+      <pose>24.045 4.370 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_7'>
+      <static>true</static>
+      <pose>25.997 6.071 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_8'>
+      <static>true</static>
+      <pose>27.218 8.106 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_9'>
+      <static>true</static>
+      <pose>27.575 10.449 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_10'>
+      <static>true</static>
+      <pose>26.955 12.562 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_11'>
+      <static>true</static>
+      <pose>25.391 14.328 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_12'>
+      <static>true</static>
+      <pose>23.397 15.172 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_13'>
+      <static>true</static>
+      <pose>20.652 15.217 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_14'>
+      <static>true</static>
+      <pose>15.700 16.055 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_15'>
+      <static>true</static>
+      <pose>12.660 17.486 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_16'>
+      <static>true</static>
+      <pose>10.060 20.028 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_17'>
+      <static>true</static>
+      <pose>8.656 23.312 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_18'>
+      <static>true</static>
+      <pose>8.806 27.099 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_19'>
+      <static>true</static>
+      <pose>10.691 30.236 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_20'>
+      <static>true</static>
+      <pose>13.575 32.425 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_21'>
+      <static>true</static>
+      <pose>17.036 33.161 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_22'>
+      <static>true</static>
+      <pose>20.674 34.165 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_23'>
+      <static>true</static>
+      <pose>22.408 35.606 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_24'>
+      <static>true</static>
+      <pose>23.102 37.569 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_25'>
+      <static>true</static>
+      <pose>22.659 39.640 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_26'>
+      <static>true</static>
+      <pose>21.173 41.368 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_27'>
+      <static>true</static>
+      <pose>18.941 42.609 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_28'>
+      <static>true</static>
+      <pose>16.445 43.285 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_29'>
+      <static>true</static>
+      <pose>13.884 43.252 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_30'>
+      <static>true</static>
+      <pose>11.250 42.632 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_31'>
+      <static>true</static>
+      <pose>8.958 41.576 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_32'>
+      <static>true</static>
+      <pose>6.761 39.594 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_33'>
+      <static>true</static>
+      <pose>3.195 38.224 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_34'>
+      <static>true</static>
+      <pose>-0.576 38.994 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_35'>
+      <static>true</static>
+      <pose>-3.241 41.237 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_36'>
+      <static>true</static>
+      <pose>-5.058 42.322 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_37'>
+      <static>true</static>
+      <pose>-7.265 42.330 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_38'>
+      <static>true</static>
+      <pose>-9.445 41.393 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_39'>
+      <static>true</static>
+      <pose>-11.177 39.654 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_40'>
+      <static>true</static>
+      <pose>-12.529 37.333 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_41'>
+      <static>true</static>
+      <pose>-14.008 33.395 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_42'>
+      <static>true</static>
+      <pose>-14.341 30.983 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_43'>
+      <static>true</static>
+      <pose>-13.608 29.005 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_44'>
+      <static>true</static>
+      <pose>-11.774 26.159 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_45'>
+      <static>true</static>
+      <pose>-11.433 22.312 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_46'>
+      <static>true</static>
+      <pose>-13.137 18.985 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_47'>
+      <static>true</static>
+      <pose>-14.981 16.699 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_48'>
+      <static>true</static>
+      <pose>-17.580 13.427 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_49'>
+      <static>true</static>
+      <pose>-18.036 11.315 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_50'>
+      <static>true</static>
+      <pose>-17.365 9.212 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_51'>
+      <static>true</static>
+      <pose>-15.782 7.072 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_52'>
+      <static>true</static>
+      <pose>-13.826 5.345 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_53'>
+      <static>true</static>
+      <pose>-11.437 4.017 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_54'>
+      <static>true</static>
+      <pose>-7.446 2.507 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_blue_55'>
+      <static>true</static>
+      <pose>-3.371 1.781 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.05 0.35 0.95 1</ambient><diffuse>0.05 0.35 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_0'>
+      <static>true</static>
+      <pose>-0.077 -1.598 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_1'>
+      <static>true</static>
+      <pose>4.470 -1.742 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_2'>
+      <static>true</static>
+      <pose>9.029 -1.729 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_3'>
+      <static>true</static>
+      <pose>13.598 -1.492 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_4'>
+      <static>true</static>
+      <pose>18.186 -1.030 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_5'>
+      <static>true</static>
+      <pose>22.905 0.154 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_6'>
+      <static>true</static>
+      <pose>25.849 1.727 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_7'>
+      <static>true</static>
+      <pose>28.402 3.960 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_8'>
+      <static>true</static>
+      <pose>30.236 7.041 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_9'>
+      <static>true</static>
+      <pose>30.772 10.592 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_10'>
+      <static>true</static>
+      <pose>29.719 14.174 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_11'>
+      <static>true</static>
+      <pose>27.332 16.872 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_12'>
+      <static>true</static>
+      <pose>23.866 18.338 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_13'>
+      <static>true</static>
+      <pose>20.623 18.417 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_14'>
+      <static>true</static>
+      <pose>16.764 19.073 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_15'>
+      <static>true</static>
+      <pose>14.385 20.181 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_16'>
+      <static>true</static>
+      <pose>12.727 21.795 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_17'>
+      <static>true</static>
+      <pose>11.782 23.995 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_18'>
+      <static>true</static>
+      <pose>11.856 26.131 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_19'>
+      <static>true</static>
+      <pose>13.056 28.081 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_20'>
+      <static>true</static>
+      <pose>14.903 29.513 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_21'>
+      <static>true</static>
+      <pose>17.282 29.971 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_22'>
+      <static>true</static>
+      <pose>22.220 31.363 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_23'>
+      <static>true</static>
+      <pose>25.022 33.761 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_24'>
+      <static>true</static>
+      <pose>26.297 37.381 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_25'>
+      <static>true</static>
+      <pose>25.504 41.105 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_26'>
+      <static>true</static>
+      <pose>23.128 43.901 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_27'>
+      <static>true</static>
+      <pose>20.140 45.576 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_28'>
+      <static>true</static>
+      <pose>16.861 46.457 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_29'>
+      <static>true</static>
+      <pose>13.446 46.421 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_30'>
+      <static>true</static>
+      <pose>10.250 45.672 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_31'>
+      <static>true</static>
+      <pose>7.127 44.200 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_32'>
+      <static>true</static>
+      <pose>4.875 42.179 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_33'>
+      <static>true</static>
+      <pose>2.915 41.412 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_34'>
+      <static>true</static>
+      <pose>0.892 41.837 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_35'>
+      <static>true</static>
+      <pose>-0.956 43.478 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_36'>
+      <static>true</static>
+      <pose>-4.233 45.414 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_37'>
+      <static>true</static>
+      <pose>-7.966 45.452 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_38'>
+      <static>true</static>
+      <pose>-11.260 44.028 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_39'>
+      <static>true</static>
+      <pose>-13.753 41.552 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_40'>
+      <static>true</static>
+      <pose>-15.421 38.704 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_41'>
+      <static>true</static>
+      <pose>-17.097 34.231 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_42'>
+      <static>true</static>
+      <pose>-17.531 30.726 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_43'>
+      <static>true</static>
+      <pose>-16.214 27.148 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_44'>
+      <static>true</static>
+      <pose>-14.763 25.016 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_45'>
+      <static>true</static>
+      <pose>-14.564 22.975 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_46'>
+      <static>true</static>
+      <pose>-15.594 21.035 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_47'>
+      <static>true</static>
+      <pose>-17.513 18.655 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_48'>
+      <static>true</static>
+      <pose>-20.441 14.859 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_49'>
+      <static>true</static>
+      <pose>-21.232 11.170 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_50'>
+      <static>true</static>
+      <pose>-20.133 7.607 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_51'>
+      <static>true</static>
+      <pose>-18.160 4.931 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_52'>
+      <static>true</static>
+      <pose>-15.630 2.702 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_53'>
+      <static>true</static>
+      <pose>-12.787 1.116 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_54'>
+      <static>true</static>
+      <pose>-8.373 -0.556 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_yellow_55'>
+      <static>true</static>
+      <pose>-3.614 -1.410 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>0.95 0.85 0.05 1</ambient><diffuse>0.95 0.85 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_orange_0'>
+      <static>true</static>
+      <pose>0.571 1.575 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>1.0 0.4 0.0 1</ambient><diffuse>1.0 0.4 0.0 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name='cone_orange_1'>
+      <static>true</static>
+      <pose>0.427 -1.622 0.15 0 0 0</pose>
+      <link name='link'>
+        <inertial><mass>0.45</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.003</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name='collision'>
+          <geometry><cylinder><radius>0.12</radius><length>0.3</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name='visual'>
+          <geometry><cone><radius>0.12</radius><length>0.3</length></cone></geometry>
+          <material><ambient>1.0 0.4 0.0 1</ambient><diffuse>1.0 0.4 0.0 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

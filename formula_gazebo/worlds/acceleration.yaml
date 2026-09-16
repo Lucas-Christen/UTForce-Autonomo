@@ -1,0 +1,12 @@
+name: acceleration
+description: "Acceleration: reta de 75 m com 100 m de frenagem"
+closed: false
+length_m: 180.00
+track_width_m: 3.00
+min_radius_m: 0.00
+cones: {blue: 26, yellow: 26, orange: 4}
+start_pose:
+  x: -3.000
+  y: 0.000
+  z: 0.28
+  yaw: 0.0000

@@ -16,11 +16,12 @@ import numpy as np
 import rclpy
 from rclpy.executors import ExternalShutdownException
 import sensor_msgs_py.point_cloud2 as pc2
-from geometry_msgs.msg import PoseStamped, Twist
+from geometry_msgs.msg import PoseStamped, TransformStamped, Twist
 from nav_msgs.msg import Odometry, Path
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import Imu, JointState, LaserScan, PointCloud2
+from tf2_ros import TransformBroadcaster
+from sensor_msgs.msg import Image, Imu, JointState, LaserScan, PointCloud2
 from visualization_msgs.msg import Marker, MarkerArray
 
 from formula_autonomy.config import load_config_from_node
@@ -31,6 +32,7 @@ from formula_autonomy.control import (
     describe_driving_state,
     plan_speed,
 )
+from formula_autonomy.localization import LandmarkMap, associate_and_correct
 from formula_autonomy.geometry import (
     ackermann_equivalent_steer,
     local_to_global,
@@ -38,6 +40,7 @@ from formula_autonomy.geometry import (
     steer_to_yaw_rate,
     yaw_from_quaternion,
 )
+from formula_autonomy.perception.cone_color import ConeColorClassifier, fuse_side
 from formula_autonomy.perception import (
     ConeDetector,
     GlobalConeMap,
@@ -45,8 +48,13 @@ from formula_autonomy.perception import (
     compute_proximity_zones,
     default_zones,
 )
+from formula_autonomy.telemetry import TelemetryRecorder
+from std_msgs.msg import Bool
+from std_srvs.srv import Trigger
+
 from formula_autonomy.planning import (
     LapTimer,
+    Mission,
     RacingLineFollower,
     RacingLineOptimizer,
     TrackTriangulator,
@@ -77,18 +85,40 @@ class FSDAutonomousRacingPilot(Node):
 
         # --- Componentes ---------------------------------------------------
         self.detector = ConeDetector()
+        self.color_classifier = ConeColorClassifier() if cfg.use_camera_color else None
+        self.last_image = None          # (numpy BGR, stamp_sec)
+        self.color_stats = {'blue': 0, 'yellow': 0, 'orange': 0, 'none': 0}
         self.cone_map = GlobalConeMap()
+        # P3-B: mapa de landmarks e deslocamento map<-odom (dx, dy, dyaw). Pose "de trabalho" do piloto = pose em map.
+        self.landmarks = LandmarkMap(gate=cfg.landmark_gate, min_obs_for_use=cfg.landmark_min_obs)
+        self.map_offset = (0.0, 0.0, 0.0)
+        self.tf_broadcaster = TransformBroadcaster(self) if cfg.use_landmark_correction else None
         self.spatial_memory = SpatialMemory()
         self.triangulator = TrackTriangulator(min_track_width=cfg.min_track_width, max_track_width=cfg.max_track_width)
-        self.racing_optimizer = RacingLineOptimizer(track_half_width=cfg.track_half_width,
-                                                    safety_margin=cfg.racing_line_safety_margin)
+        fr = cfg.friction
+        self.racing_optimizer = RacingLineOptimizer(
+            track_half_width=cfg.track_half_width, safety_margin=cfg.racing_line_safety_margin,
+            a_lat_max=fr.a_lat_max, a_brake=fr.a_brake_max, a_accel=fr.a_accel_max,
+            v_min=fr.v_profile_min, v_max=fr.v_profile_max,
+            curvature_speed_limit_threshold=cfg.curvature_speed_limit_threshold)
         self.physics = VehiclePhysics(mass=veh.mass, wheelbase=veh.wheelbase, track_width=veh.track_width,
                                       cg_height=veh.cg_height, weight_dist_front=veh.weight_dist_front,
-                                      mu_base=veh.mu_base, safety_margin=veh.friction_safety_margin)
+                                      mu_base=fr.mu, safety_margin=fr.lateral_margin)
+        self.physics.steer_lead_time = veh.steer_lead_time
         self.recovery = RecoveryFSM(max_steer=veh.max_steer, max_attempts=cfg.recovery_max_attempts,
-                                    safe_stop_duration=cfg.recovery_safe_stop_duration)
+                                    safe_stop_duration=cfg.recovery_safe_stop_duration,
+                                    safe_stop_latch=cfg.recovery_safe_stop_latch)
+        self.mission = Mission(cfg.mission, None if cfg.mission_laps < 0 else cfg.mission_laps,
+                               stop_distance=cfg.mission_stop_distance)
+        self.mission_trigger_pos = None
+        self.distance_travelled = 0.0
+        self._last_dist_pos = None
+        self.ebs_active = False
         self.lap_timer = LapTimer(cfg.finish_radius, cfg.finish_rearm_radius, cfg.min_lap_time)
         self.racing_line = None          # RacingLineFollower apos a volta 1
+        self.telemetry = TelemetryRecorder(cfg.telemetry_csv)
+        if self.telemetry.enabled:
+            self.get_logger().info(f'Telemetria CSV: {cfg.telemetry_csv}')
         self._optimizer_pool = ThreadPoolExecutor(max_workers=1)
         self._optimizer_future = None    # otimizacao da racing line roda fora do laco de controle
 
@@ -99,6 +129,7 @@ class FSDAutonomousRacingPilot(Node):
         self.driving_state_str = 'ACELERAÇÃO'
 
         self.current_x = self.current_y = self.current_yaw = self.current_v = 0.0
+        self.odom_x = self.odom_y = self.odom_yaw = 0.0
         self.has_odom = False
         self.current_ax = self.current_ay = self.current_wz = 0.0
         self.measured_steer = 0.0        # angulo de estercamento medido nas juntas (bicycle equivalente)
@@ -120,8 +151,13 @@ class FSDAutonomousRacingPilot(Node):
         self.create_subscription(LaserScan, '/sensors/proximity_scan', self.proximity_callback, qos_profile_sensor_data)
         self.create_subscription(Imu, '/imu/data', self.imu_callback, qos_profile_sensor_data)
         self.create_subscription(JointState, '/joint_states', self.joint_state_callback, qos_profile_sensor_data)
+        if cfg.use_camera_color:
+            self.create_subscription(Image, '/camera/image_raw', self.image_callback, qos_profile_sensor_data)
 
         self.pub_cmd_vel = self.create_publisher(Twist, '/cmd_vel', 10)
+        self.pub_ebs = self.create_publisher(Bool, '/ebs', 1)
+        self.pub_mission = self.create_publisher(Bool, '/mission/finished', 1)
+        self.create_service(Trigger, '~/reset_ebs', self.on_reset_ebs)
         self.pub_cones_marker = self.create_publisher(MarkerArray, '/racing/detected_cones', 1)
         self.pub_target_marker = self.create_publisher(Marker, '/racing/target_point', 1)
         self.pub_perceived_path = self.create_publisher(Path, '/racing/perceived_path', 1)
@@ -158,16 +194,66 @@ class FSDAutonomousRacingPilot(Node):
 
     # ------------------------------------------------------------- callbacks
     def odom_callback(self, msg: Odometry):
-        self.current_x = float(msg.pose.pose.position.x)
-        self.current_y = float(msg.pose.pose.position.y)
         q = msg.pose.pose.orientation
-        self.current_yaw = yaw_from_quaternion(q.x, q.y, q.z, q.w)
+        self.odom_x = float(msg.pose.pose.position.x)
+        self.odom_y = float(msg.pose.pose.position.y)
+        self.odom_yaw = yaw_from_quaternion(q.x, q.y, q.z, q.w)
         self.current_v = float(msg.twist.twist.linear.x)
+        self.apply_map_offset()
         if not self.has_odom:
             self.has_odom = True
             self.lap_timer.start(self.now_sec(), self.current_x, self.current_y, self.current_yaw)
             self.last_record_pos = (self.current_x, self.current_y)
             self.get_logger().info(f"🟢 ODOMETRIA CONECTADA em ({self.current_x:.2f}, {self.current_y:.2f})")
+
+    def on_reset_ebs(self, _req, resp):
+        self.recovery.reset()
+        self.ebs_active = False
+        self.pub_ebs.publish(Bool(data=False))
+        resp.success = True
+        resp.message = 'EBS rearmado; anti-stuck em NORMAL'
+        self.get_logger().warn('🔄 EBS rearmado por servico')
+        return resp
+
+    def apply_map_offset(self):
+        """Pose de trabalho (frame map) = offset map<-odom aplicado a pose de odometria."""
+        dx, dy, dyaw = self.map_offset
+        c, sn = math.cos(dyaw), math.sin(dyaw)
+        self.current_x = dx + c * self.odom_x - sn * self.odom_y
+        self.current_y = dy + sn * self.odom_x + c * self.odom_y
+        self.current_yaw = math.atan2(math.sin(self.odom_yaw + dyaw), math.cos(self.odom_yaw + dyaw))
+
+    def update_landmark_localization(self, now):
+        """P3-B: apos a volta 1 (mapa congelado), alinha cones observados aos landmarks e ajusta map<-odom."""
+        if not self.cfg.use_landmark_correction:
+            return
+        obs = []
+        x, y, yaw = self.pose
+        for lx, ly in self.local_left_cones + self.local_right_cones:
+            if 0.8 < lx < 12.0:
+                obs.append(local_to_global(x, y, yaw, lx, ly))
+        reliable = [(lm.x, lm.y) for lm in self.landmarks.reliable()]
+        res = associate_and_correct(obs, reliable, gate=self.cfg.landmark_gate, min_pairs=self.cfg.landmark_min_pairs)
+        if res is None:
+            return
+        dx, dy, dyaw, _n = res
+        g = self.cfg.landmark_correction_gain
+        # a correcao (dx, dy, dyaw) e uma transformacao rigida no frame map aplicada sobre a pose atual:
+        # compomos com o offset existente: T_new = C * T_old
+        ox, oy, oyaw = self.map_offset
+        c, sn = math.cos(g * dyaw), math.sin(g * dyaw)
+        self.map_offset = (g * dx + c * ox - sn * oy, g * dy + sn * ox + c * oy,
+                           math.atan2(math.sin(oyaw + g * dyaw), math.cos(oyaw + g * dyaw)))
+        self.apply_map_offset()
+        if self.tf_broadcaster is not None:
+            t = TransformStamped()
+            t.header.stamp = self.get_clock().now().to_msg()
+            t.header.frame_id = 'map'
+            t.child_frame_id = 'odom'
+            t.transform.translation.x, t.transform.translation.y = self.map_offset[0], self.map_offset[1]
+            t.transform.rotation.z = math.sin(self.map_offset[2] / 2.0)
+            t.transform.rotation.w = math.cos(self.map_offset[2] / 2.0)
+            self.tf_broadcaster.sendTransform(t)
 
     def imu_callback(self, msg: Imu):
         self.current_ax = float(msg.linear_acceleration.x)
@@ -185,6 +271,31 @@ class FSDAutonomousRacingPilot(Node):
         if len(msg.position) > max(i_l, i_r):
             self.measured_steer = ackermann_equivalent_steer(msg.position[i_l], msg.position[i_r])
 
+    def image_callback(self, msg: Image):
+        """Guarda a ultima imagem como array BGR (sem cv_bridge): suporta rgb8 e bgr8."""
+        if msg.encoding not in ('rgb8', 'bgr8'):
+            return
+        arr = np.frombuffer(msg.data, dtype=np.uint8).reshape(msg.height, msg.step // 3, 3)[:, :msg.width, :]
+        if msg.encoding == 'rgb8':
+            arr = arr[:, :, ::-1]
+        self.last_image = (arr, msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9)
+
+    def classify_sides_by_color(self, det):
+        """P4: reatribui esquerda/direita pela cor da camera quando ha imagem recente e confiavel."""
+        if self.color_classifier is None or self.last_image is None:
+            return det.left, det.right
+        img, stamp = self.last_image
+        if abs(self.now_sec() - stamp) > self.cfg.camera_color_max_age:
+            return det.left, det.right
+        cones = [(c, 'left') for c in det.left] + [(c, 'right') for c in det.right]
+        offset = self.detector.p.sensor_x_offset
+        results = self.color_classifier.classify(img, [(cx + offset, cy) for (cx, cy), _ in cones])
+        left, right = [], []
+        for ((cx, cy), geo_side), res in zip(cones, results):
+            self.color_stats[res['color'] or 'none'] += 1
+            (left if fuse_side(res['color'], geo_side) == 'left' else right).append((cx, cy))
+        return sorted(left, key=lambda q: q[0]), sorted(right, key=lambda q: q[0])
+
     def lidar_callback(self, msg: PointCloud2):
         try:
             arr = pc2.read_points_numpy(msg, field_names=['x', 'y', 'z'], skip_nans=True)
@@ -198,8 +309,7 @@ class FSDAutonomousRacingPilot(Node):
             self.local_right_cones = []
             return
 
-        self.local_left_cones = det.left
-        self.local_right_cones = det.right
+        self.local_left_cones, self.local_right_cones = self.classify_sides_by_color(det)
         self.frontal_hazards = det.frontal_hazards
 
         if self.has_odom:
@@ -210,6 +320,8 @@ class FSDAutonomousRacingPilot(Node):
                     gx, gy = local_to_global(x, y, yaw, lx, ly)
                     self.cone_map.add(gx, gy, side)
                     self.spatial_memory.remember_local(x, y, yaw, lx, ly, now, side)
+                    if self.cfg.use_landmark_correction and 0.8 < lx < 10.0:
+                        self.landmarks.observe(gx, gy, side, now)
 
         self.pub_cones_marker.publish(mapped_cone_markers(self.cone_map.cones, self.get_clock().now().to_msg()))
         self.pub_hazards.publish(hazard_markers(self.frontal_hazards, self.zero_stamp()))
@@ -234,12 +346,36 @@ class FSDAutonomousRacingPilot(Node):
 
         self.recovery.reset_attempts_if_far(self.current_x, self.current_y)
 
+        # distancia percorrida (missoes acceleration / parada controlada)
+        if self._last_dist_pos is not None:
+            self.distance_travelled += math.hypot(self.current_x - self._last_dist_pos[0], self.current_y - self._last_dist_pos[1])
+        self._last_dist_pos = (self.current_x, self.current_y)
+        self.mission.on_distance(self.distance_travelled)
+
         # 1. Cronometro
         event = self.lap_timer.update(self.current_x, self.current_y, now)
         if event is not None:
             self.on_lap_completed(event)
+            self.mission.on_lap_completed(event.lap_count)
+
+        # Missao: parada controlada / fim de prova
+        if self.mission.state != 'RUN':
+            if self.mission_trigger_pos is None:
+                self.mission_trigger_pos = (self.current_x, self.current_y, self.distance_travelled)
+                self.get_logger().info(f"🏁 [MISSÃO {self.mission.name}] alvo atingido; parada controlada em {self.cfg.mission_stop_distance:.0f} m")
+            status = self.mission.update(self.distance_travelled - self.mission_trigger_pos[2], self.current_v)
+            if status.state == 'FINISHED':
+                self.publish_cmd(0.0, 0.0)
+                self.pub_mission.publish(Bool(data=True))
+                return
+            mission_speed_cap = status.speed_cap
+        else:
+            mission_speed_cap = None
         if self.mode == 'OTIMIZANDO' and self._optimizer_future is not None and self._optimizer_future.done():
             self.on_racing_line_ready()
+
+        if self.landmarks.frozen:
+            self.update_landmark_localization(now)
 
         # 2/3. Alvo e velocidade-alvo
         tri_pts, _tri_widths = self.update_delaunay_triangulation()
@@ -272,7 +408,7 @@ class FSDAutonomousRacingPilot(Node):
 
         # 4. Esterco fisico (K_us + yaw-rate FB + slew rate)
         curvature = pure_pursuit_curvature(target_x, target_y)
-        steer_cmd, _ff, _fb, _yaw_err = self.physics.compute_dynamic_steering(
+        steer_cmd, steer_ff, steer_fb, yaw_err = self.physics.compute_dynamic_steering(
             target_curvature=curvature, current_v=self.current_v, steer_current=self.filtered_steer,
             wz_imu=self.current_wz, dt=cfg.control_period)
         self.filtered_steer = steer_cmd
@@ -286,27 +422,46 @@ class FSDAutonomousRacingPilot(Node):
         if self.mode == 'RACING_LINE' and self.racing_line is not None:
             kappa_ahead, dist_ahead = self.racing_line.upcoming_curvature(start_dist=0.8, max_dist=7.5)
         else:
-            kappa_ahead, dist_ahead = estimate_upcoming_curvature(tri_pts, start_dist=1.0, end_dist=6.5)
+            kappa_ahead, dist_ahead = estimate_upcoming_curvature(tri_pts, start_dist=1.0, end_dist=6.5,
+                                                                  kappa_cap=cfg.curvature_cap)
             ld_sq = target_x ** 2 + target_y ** 2
             pred_curvature = 2.0 * abs(target_y) / max(0.5, ld_sq)
-            if kappa_ahead <= 0.04 and pred_curvature > 0.05:
+            if kappa_ahead <= cfg.curvature_corner_threshold and pred_curvature > 0.05:
                 kappa_ahead = pred_curvature
                 dist_ahead = math.hypot(target_x, target_y)
 
         plan = plan_speed(self.mode, target_speed, min_corner_speed, target_x, target_y, self.filtered_steer,
                           cfg.vehicle.max_steer, kappa_ahead, dist_ahead, self.current_v, self.physics,
-                          self.in_recovery, cfg.recovery_speed, dt=cfg.control_period)
+                          self.in_recovery, cfg.recovery_speed, dt=cfg.control_period,
+                          kappa_corner_threshold=cfg.curvature_corner_threshold,
+                          severity_kappa_ref=cfg.curvature_severity_ref)
         final_speed = plan.final_speed
 
         self.driving_state_str = describe_driving_state(
             self.in_recovery, self.recovery.state, plan.braking_accel_cmd, self.current_ax, self.current_ay,
             self.current_v, min_corner_speed, self.filtered_steer, plan.total_severity)
 
+        if self.telemetry.enabled:
+            e_lat = min((abs(p[1]) for p in tri_pts if 0.0 < p[0] < 1.0), default='')
+            self.telemetry.record(
+                t=now, x=self.current_x, y=self.current_y, yaw=self.current_yaw, v=self.current_v,
+                mode=self.mode, recovery_state=self.recovery.state,
+                target_x=target_x, target_y=target_y, kappa_target=curvature,
+                kappa_real=(self.current_wz / self.current_v) if abs(self.current_v) > 0.2 else '',
+                delta_ff=steer_ff, delta_fb=steer_fb, delta_cmd=self.filtered_steer, delta_meas=self.measured_steer,
+                yaw_err=yaw_err, ay=self.current_ay, ax=self.current_ax, wz=self.current_wz, kus=self.physics.K_us,
+                final_speed=final_speed, e_lat=e_lat,
+                zone_front_min=min(self.proximity_zones['FRONT_LEFT'], self.proximity_zones['FRONT_RIGHT']),
+                n_left=len(self.local_left_cones), n_right=len(self.local_right_cones), n_hazards=len(self.frontal_hazards))
+
         # 6. Anti-stuck (pode assumir o comando e encerrar o ciclo)
         step = self.recovery.step(now, self.proximity_zones, self.frontal_hazards, self.current_v,
                                   final_speed, self.filtered_steer, self.current_x, self.current_y,
                                   self.get_logger())
         if step.command is not None:
+            if self.recovery.state == 'SAFE_STOP' and not self.ebs_active:
+                self.ebs_active = True
+                self.pub_ebs.publish(Bool(data=True))
             self.publish_cmd(*step.command)
             return
         final_speed = step.final_speed
@@ -315,6 +470,8 @@ class FSDAutonomousRacingPilot(Node):
         # 7. Frenagem proativa por proximidade
         final_speed = apply_proximity_braking(final_speed, self.proximity_zones, self.frontal_hazards,
                                               self.filtered_steer, min_corner_speed)
+        if mission_speed_cap is not None:
+            final_speed = min(final_speed, mission_speed_cap)
 
         self.publish_cmd(final_speed, self.filtered_steer)
 
@@ -357,6 +514,9 @@ class FSDAutonomousRacingPilot(Node):
             log.info(f"🏁 VOLTA 1 (RECONHECIMENTO) CONCLUÍDA! Tempo: {event.lap_duration:.2f}s")
             log.info(f"🗺️ PISTA TOTALMENTE MAPEADA COM {len(self.cone_map)} CONES REAIS!")
 
+            self.landmarks.frozen = True
+            if self.cfg.use_landmark_correction:
+                log.info(f"🗺️ [LANDMARKS] mapa congelado: {len(self.landmarks)} cones, {len(self.landmarks.reliable())} confiáveis")
             kus_rad, kus_deg_g, count = self.physics.finalize_calibration()
             log.info(f"🎯 [AUTO-CALIBRAÇÃO MÉTODO 1] K_us identificado: {kus_deg_g:.2f}°/G ({kus_rad:.5f} rad/(m/s²)) com {count} amostras!")
             log.info("🏎️  Compensação Dinâmica de Subesterço ativada para as Voltas Rápidas!")
@@ -433,6 +593,9 @@ class FSDAutonomousRacingPilot(Node):
         kus_deg = ph.K_us * 9.81 * (180.0 / math.pi)
         lap = self.lap_timer.lap_count
 
+        if self.color_classifier is not None:
+            cs = self.color_stats
+            self.get_logger().info(f"[COR] azul={cs['blue']} amarelo={cs['yellow']} laranja={cs['orange']} indefinido={cs['none']}")
         if self.mode == 'RACING_LINE':
             self.get_logger().info(
                 f"🏎️  [RACING LINE (V{lap+1})] Vel: {speed_kmh:4.1f} km/h | G-G: {g_tot:.2f}G (Lat: {g_lat:+.2f}G) "
@@ -453,6 +616,7 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     node._optimizer_pool.shutdown(wait=False)
+    node.telemetry.close()
     node.destroy_node()
     if rclpy.ok():
         rclpy.shutdown()

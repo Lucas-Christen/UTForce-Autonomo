@@ -80,6 +80,10 @@ class VehiclePhysics:
         # =========================================================
         self.steer_slew_rate = 7.85
         self.last_cmd_steer = 0.0
+        # Compensacao de avanco (lead) do atuador: delta_cmd = delta_des + tau * d(delta_des)/dt.
+        # Telemetria de 2026-09-16 mediu ~0.6 s de atraso entre comando e angulo medido no Gazebo.
+        self.steer_lead_time = 0.0
+        self._prev_delta_desired = 0.0
 
         # =========================================================
         # [D] Cargas instantâneas nas 4 rodas
@@ -197,6 +201,15 @@ class VehiclePhysics:
         # Proteção Física Anti-Understeer (limita esterço antes da saturação do pneu)
         delta_limit = self.get_steering_saturation_limit(vc)
         delta_desired = max(-delta_limit, min(delta_limit, delta_desired))
+
+        # [E] Compensacao de avanco do atuador (opcional): antecipa a variacao do esterco desejado
+        if self.steer_lead_time > 0.0:
+            d_delta = (delta_desired - self._prev_delta_desired) / dt
+            d_delta = max(-self.steer_slew_rate, min(self.steer_slew_rate, d_delta))
+            self._prev_delta_desired = delta_desired
+            delta_desired = max(-delta_limit, min(delta_limit, delta_desired + self.steer_lead_time * d_delta))
+        else:
+            self._prev_delta_desired = delta_desired
 
         # [C] Limitador de Slew Rate do Atuador da Direção:
         # O motor do volante move no máximo self.steer_slew_rate rad/s

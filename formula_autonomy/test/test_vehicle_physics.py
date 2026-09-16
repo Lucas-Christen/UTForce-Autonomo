@@ -89,3 +89,20 @@ def test_trail_braking_reduces_speed_when_close():
     assert v_new < 6.0 and a > 0.0 and 'FRENAGEM' in status
     v_same, status, a = ph.compute_trail_braking(6.0, 2.0, 100.0, 0.0)
     assert v_same == 6.0 and a == 0.0
+
+
+def test_steer_lead_compensation_anticipates_ramp():
+    ph_ref, ph_lead = make(), make()
+    ph_lead.steer_lead_time = 0.3
+    ph_ref.steer_slew_rate = ph_lead.steer_slew_rate = 100.0     # sem limite de slew para isolar o efeito
+    out_ref, out_lead = [], []
+    for i in range(20):
+        k = 0.02 * i                                              # rampa de curvatura
+        out_ref.append(ph_ref.compute_dynamic_steering(k, 3.0, 0.0, 3.0 * k, dt=0.033)[0])
+        out_lead.append(ph_lead.compute_dynamic_steering(k, 3.0, 0.0, 3.0 * k, dt=0.033)[0])
+    assert out_lead[5] > out_ref[5] and out_lead[15] >= out_ref[15]     # avanca durante a rampa (saturam em 0.44 no fim)
+    ph0 = make()
+    ph0.steer_lead_time = 0.0
+    a = ph0.compute_dynamic_steering(0.1, 3.0, 0.0, 0.3, dt=0.033)[0]
+    b = make().compute_dynamic_steering(0.1, 3.0, 0.0, 0.3, dt=0.033)[0]
+    assert a == b                                                  # desligado = comportamento identico

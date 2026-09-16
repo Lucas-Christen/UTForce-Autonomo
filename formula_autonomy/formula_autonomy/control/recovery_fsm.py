@@ -30,10 +30,12 @@ class RecoveryFSM:
     REVERSE_SPEED = -1.4
     KTURN_STEER_FACTOR = 0.85
 
-    def __init__(self, max_steer: float = 0.44, max_attempts: int = 3, safe_stop_duration: float = 5.0):
+    def __init__(self, max_steer: float = 0.44, max_attempts: int = 3, safe_stop_duration: float = 5.0,
+                 safe_stop_latch: bool = False):
         self.max_steer = max_steer
         self.max_attempts = max_attempts
         self.safe_stop_duration = safe_stop_duration
+        self.safe_stop_latch = safe_stop_latch     # True = EBS: permanece em SAFE_STOP ate reset()
         self.state = 'NORMAL'
         self.stuck_timer_start: Optional[float] = None
         self.state_timer_start: Optional[float] = None
@@ -48,6 +50,13 @@ class RecoveryFSM:
             if d > radius:
                 self.stuck_attempts = 0
                 self.stuck_origin_pos = None
+
+    def reset(self) -> None:
+        """Rearme manual (servico ~/reset_ebs): volta a NORMAL e zera tentativas."""
+        self.state = 'NORMAL'
+        self.stuck_attempts = 0
+        self.stuck_origin_pos = None
+        self.stuck_timer_start = None
 
     def _reverse_cmd(self) -> Tuple[float, float]:
         return self.REVERSE_SPEED, float(-self.escape_steer * self.KTURN_STEER_FACTOR)
@@ -79,6 +88,8 @@ class RecoveryFSM:
              final_speed: float, filtered_steer: float, x: float, y: float, logger) -> RecoveryStep:
         # SAFE_STOP: parada segura apos esgotar as tentativas
         if self.state == 'SAFE_STOP':
+            if self.safe_stop_latch:
+                return RecoveryStep((0.0, 0.0), 0.0, filtered_steer)
             if now - self.state_timer_start >= self.safe_stop_duration:
                 self.state = 'NORMAL'
                 self.stuck_attempts = 0

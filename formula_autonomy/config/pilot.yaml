@@ -37,21 +37,51 @@ autonomous_pilot:
     min_lap_time: 12.0
 
     kus_online_calibration: true      # false = mantem K_us nominal (1.8 graus/G)
-    kus_estimator: tracking_trim      # tracking_trim (padrao; K_us = trim de rastreamento) | vehicle (curvatura realizada, experimental)
+    kus_estimator: vehicle            # vehicle (fisico, curvatura realizada wz/v; padrao) | tracking_trim (curvatura alvo)
+
+    # Missao FS: endurance | trackdrive | autocross | skidpad | acceleration
+    mission: endurance
+    mission_laps: -1                  # -1 = padrao da missao
+    mission_stop_distance: 30.0
 
     # Anti-stuck
     recovery_max_attempts: 3
     recovery_safe_stop_duration: 5.0
+    recovery_safe_stop_latch: false   # true = comportamento EBS (para e nao retoma)
+
+    use_landmark_correction: false    # true = SLAM leve: alinha cones vistos ao mapa da volta 1 e publica TF map->odom
+    landmark_gate: 1.0
+    landmark_min_obs: 3
+    landmark_min_pairs: 4
+    landmark_correction_gain: 0.3
+
+    use_camera_color: false           # true = rotula azul/amarelo pela camera (projecao LiDAR->imagem + HSV)
+    camera_color_max_age: 0.15
+
+    telemetry_csv: ""                 # ex.: /tmp/fsd_telemetry.csv (grava 30 Hz para tools/analyze_tracking.py)
 
     control_period: 0.033
     telemetry_period: 1.0
 
-    # Veiculo (modelo de dinamica)
+    # Limiares de curvatura (kappa real = 1/R)
+    curvature_corner_threshold: 0.04        # R < 25 m: antecipa frenagem de curva
+    curvature_speed_limit_threshold: 0.02   # R < 50 m: perfil G-G limita v = sqrt(a_lat/kappa)
+    curvature_severity_ref: 0.16            # kappa do Pure Pursuit tratada como severidade maxima
+    curvature_cap: 0.65                     # R >= 1.5 m
+
+    # Veiculo (geometria e massa)
     vehicle.wheelbase: 1.60
     vehicle.track_width: 1.22
     vehicle.mass: 278.0
     vehicle.cg_height: 0.25
     vehicle.weight_dist_front: 0.45
-    vehicle.mu_base: 1.35
-    vehicle.friction_safety_margin: 0.82
     vehicle.max_steer: 0.44
+    vehicle.steer_lead_time: 0.0            # s; experimental (P1): compensa o atraso do atuador medido em ~0.6 s
+
+    # Envelope de aderencia UNICO (VehiclePhysics online + perfil G-G da racing line)
+    friction.mu: 1.35
+    friction.lateral_margin: 0.82           # a_lat_max = mu*g*margin = 10.86 m/s^2 (antes o perfil offline usava 1.10*0.65 = 7.0)
+    friction.a_brake_max: 2.8
+    friction.a_accel_max: 1.8
+    friction.v_profile_min: 2.2
+    friction.v_profile_max: 3.8

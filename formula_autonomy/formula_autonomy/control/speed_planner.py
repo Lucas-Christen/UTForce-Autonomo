@@ -17,16 +17,16 @@ class SpeedPlan:
 def plan_speed(mode: str, target_speed: float, min_corner_speed: float, target_x: float, target_y: float,
                filtered_steer: float, max_steer: float, kappa_ahead: float, dist_ahead: float,
                current_v: float, physics: VehiclePhysics, in_recovery: bool, recovery_speed: float,
-               dt: float = 0.033) -> SpeedPlan:
+               dt: float = 0.033, kappa_corner_threshold: float = 0.04, severity_kappa_ref: float = 0.16) -> SpeedPlan:
     """Reproduz a secao 5 do control_loop historico."""
     ld_sq = target_x ** 2 + target_y ** 2
     pred_curvature = 2.0 * abs(target_y) / max(0.5, ld_sq)
-    curve_demand_target = min(1.0, pred_curvature / 0.16)
+    curve_demand_target = min(1.0, pred_curvature / severity_kappa_ref)
     curve_demand_steer = min(1.0, abs(filtered_steer) / max_steer)
     total_severity = max(curve_demand_target, curve_demand_steer)
 
     braking_accel_cmd = 0.0
-    if kappa_ahead > 0.04:
+    if kappa_ahead > kappa_corner_threshold:
         corner_v_phys = physics.get_corner_speed_limit(kappa_ahead)
         corner_v_target = max(min_corner_speed, min(target_speed, corner_v_phys))
         v_phys, _state, braking_accel_cmd = physics.compute_trail_braking(
