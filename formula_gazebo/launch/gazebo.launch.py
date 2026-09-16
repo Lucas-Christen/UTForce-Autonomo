@@ -74,6 +74,8 @@ def _setup(context):
         localization_nodes = [
             Node(package='formula_gazebo', executable='sensor_cov_relay', name='sensor_cov_relay', output='screen',
                  parameters=[{'use_sim_time': True}]),
+            Node(package='formula_gazebo', executable='wheel_odometry', name='wheel_odometry', output='screen',
+                 parameters=[{'use_sim_time': True}]),
             Node(package='robot_localization', executable='ekf_node', name='ekf_filter_node', output='screen',
                  parameters=[ekf_config], remappings=[('/odometry/filtered', '/odom')]),
             Node(package='formula_gazebo', executable='localization_eval', name='localization_eval', output='screen',
