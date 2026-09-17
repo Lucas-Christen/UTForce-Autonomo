@@ -18,6 +18,8 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import JointState
+from std_msgs.msg import Bool, Float32, Float32MultiArray
+from geometry_msgs.msg import TwistWithCovarianceStamped
 
 
 def ackermann_equivalent_steer(steer_left: float, steer_right: float) -> float:
@@ -53,10 +55,30 @@ class WheelOdometry(Node):
         self.declare_parameter('odom_frame', 'odom')
         self.declare_parameter('base_frame', 'base_footprint')
         self.declare_parameter('output_topic', '/odom_wheel/measured')
+        # source: 'joint_states' (Gazebo) | 'can_like' (/vehicle/wheel_speeds + /vehicle/steering_angle: contrato da ponte CAN)
+        self.declare_parameter('source', 'joint_states')
         self.r = float(self.get_parameter('wheel_radius').value)
         self.L = float(self.get_parameter('wheelbase').value)
         self.pub = self.create_publisher(Odometry, self.get_parameter('output_topic').value, 10)
-        self.create_subscription(JointState, '/joint_states', self.on_joints, qos_profile_sensor_data)
+        self.steer = 0.0
+        # Deteccao de patinagem: rodas x velocidade GNSS (Doppler). Quando |v_rodas - v_gnss| > slip_threshold por
+        # > slip_hold_s, infla a covariancia de v (o EKF passa a seguir o GNSS) e publica /vehicle/slip = True.
+        self.declare_parameter('gnss_velocity_topic', '/gps/vel')
+        self.declare_parameter('slip_threshold', 0.8)     # m/s
+        self.declare_parameter('slip_hold_s', 0.4)
+        self.declare_parameter('slip_v_std', 3.0)         # m/s, covariancia inflada durante patinagem
+        self.gnss_v = None
+        self.slip_since = None
+        self.slipping = False
+        self.pub_slip = self.create_publisher(Bool, '/vehicle/slip', 5)
+        if self.get_parameter('gnss_velocity_topic').value:
+            self.create_subscription(TwistWithCovarianceStamped, self.get_parameter('gnss_velocity_topic').value,
+                                     self.on_gnss_vel, qos_profile_sensor_data)
+        if self.get_parameter('source').value == 'can_like':
+            self.create_subscription(Float32MultiArray, '/vehicle/wheel_speeds', self.on_wheel_speeds, qos_profile_sensor_data)
+            self.create_subscription(Float32, '/vehicle/steering_angle', self.on_steer, qos_profile_sensor_data)
+        else:
+            self.create_subscription(JointState, '/joint_states', self.on_joints, qos_profile_sensor_data)
         self._prev: Optional[Tuple[float, float, float]] = None   # (t, pos_rl, pos_rr)
         self._mode_logged = False
 
@@ -66,6 +88,20 @@ class WheelOdometry(Node):
         except ValueError:
             return None
         return float(values[i]) if len(values) > i else None
+
+    def on_steer(self, msg: Float32):
+        self.steer = float(msg.data)
+
+    def on_wheel_speeds(self, msg: Float32MultiArray):
+        """Contrato CAN: [fl, fr, rl, rr] em m/s (ja em SI). Guinada pelo esterco equivalente recebido."""
+        if len(msg.data) < 4:
+            return
+        v = float(msg.data[2] + msg.data[3]) / 2.0
+        yaw_rate = v * math.tan(self.steer) / self.L
+        if not self._mode_logged:
+            self.get_logger().info(f'wheel_odometry ativo (fonte: can_like) -> {self.get_parameter("output_topic").value}')
+            self._mode_logged = True
+        self._publish(self.get_clock().now().to_msg(), v, yaw_rate)
 
     def on_joints(self, msg: JointState):
         names = list(msg.name)
@@ -93,13 +129,38 @@ class WheelOdometry(Node):
             self._mode_logged = True
 
         v, yaw_rate, _delta = wheel_odometry(w_rl, w_rr, s_fl, s_fr, self.r, self.L)
+        self._publish(msg.header.stamp, v, yaw_rate)
+
+    def on_gnss_vel(self, msg: TwistWithCovarianceStamped):
+        self.gnss_v = (math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y),
+                       msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9)
+
+    def _update_slip(self, v_wheel: float, t: float) -> bool:
+        if self.gnss_v is None or abs(t - self.gnss_v[1]) > 0.6:
+            return False
+        if abs(abs(v_wheel) - self.gnss_v[0]) > float(self.get_parameter('slip_threshold').value):
+            if self.slip_since is None:
+                self.slip_since = t
+            slipping = (t - self.slip_since) >= float(self.get_parameter('slip_hold_s').value)
+        else:
+            self.slip_since = None
+            slipping = False
+        if slipping != self.slipping:
+            self.slipping = slipping
+            self.pub_slip.publish(Bool(data=slipping))
+            self.get_logger().warn(f"{'⚠️ PATINAGEM: rodas ' + f'{v_wheel:.2f}' + ' m/s x GNSS ' + f'{self.gnss_v[0]:.2f}' + ' m/s' if slipping else '✅ patinagem encerrada'}")
+        return slipping
+
+    def _publish(self, stamp, v: float, yaw_rate: float):
+        t = stamp.sec + stamp.nanosec * 1e-9
+        slipping = self._update_slip(v, t)
         odom = Odometry()
-        odom.header.stamp = msg.header.stamp
+        odom.header.stamp = stamp
         odom.header.frame_id = self.get_parameter('odom_frame').value
         odom.child_frame_id = self.get_parameter('base_frame').value
         odom.twist.twist.linear.x = v
         odom.twist.twist.angular.z = yaw_rate
-        sv = float(self.get_parameter('v_std').value) ** 2
+        sv = float(self.get_parameter('slip_v_std' if slipping else 'v_std').value) ** 2
         sw = float(self.get_parameter('yaw_rate_std').value) ** 2
         cov = [0.0] * 36
         cov[0], cov[7], cov[14] = sv, sv, sv

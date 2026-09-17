@@ -115,6 +115,25 @@ def main():
             ts = int(m.group(1)) + int(m.group(2)) * 1e-9
             print(f"{ts - t0:7.1f}s  {m.group(3)}{m.group(4)[:70]}")
 
+    # --- pipeline em dois estagios (localization:=ekf_can): EKF local e residuos do GNSS
+    if data.get('/odometry/local'):
+        tl, xl, yl, thl, vl, wl = odom_arrays(data['/odometry/local'])
+        el = np.hypot(xl - interp(tg, xg, tl), yl - interp(tg, yg, tl))
+        print("\n=== EKF local (/odometry/local, sem GNSS) x ground truth ===")
+        for a in np.arange(0, tl[-1] - t0, 30.0):
+            m = (tl - t0 >= a) & (tl - t0 < a + 30)
+            if m.sum():
+                print(f"  t={a:4.0f}s  err_med {el[m].mean():6.2f} m  err_max {el[m].max():6.2f} m")
+    if data.get('/odometry/gps'):
+        tgp = np.array([m.header.stamp.sec + m.header.stamp.nanosec * 1e-9 for _, m in data['/odometry/gps']])
+        xgp = np.array([m.pose.pose.position.x for _, m in data['/odometry/gps']])
+        ygp = np.array([m.pose.pose.position.y for _, m in data['/odometry/gps']])
+        rx, ry = xgp - interp(tg, xg, tgp), ygp - interp(tg, yg, tgp)
+        print("\n=== residuos GNSS (/odometry/gps x ground truth) ===")
+        print(f"  n={len(tgp)}  media x {rx.mean():+.3f} m  y {ry.mean():+.3f} m  |  sigma x {rx.std():.3f}  y {ry.std():.3f}  |  "
+              f"|res| p95 {np.percentile(np.hypot(rx, ry), 95):.2f} m")
+        print("  (media != 0 indica datum/offset; sigma deve bater com gps_sigma; p95 ~ 2.4*sigma)")
+
     out = Path(args.bag_dir).parent / 'ekf_error.csv'
     np.savetxt(out, np.column_stack([te - t0, err, dyaw, ve, interp(tg, vg, te)]), delimiter=',',
                header='t,err_m,yaw_err_deg,v_ekf,v_gt', comments='')

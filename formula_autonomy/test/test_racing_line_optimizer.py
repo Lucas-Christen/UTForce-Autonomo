@@ -86,3 +86,20 @@ def test_velocity_profile_respects_brake_and_accel_limits():
         ds = np.linalg.norm(pts[(i + 1) % n] - pts[i])
         assert vels[i] ** 2 <= vels[(i + 1) % n] ** 2 + 2 * 2.8 * ds + 1e-6      # frenagem
         assert vels[(i + 1) % n] ** 2 <= vels[i] ** 2 + 2 * 1.8 * ds + 1e-6      # aceleracao
+
+
+def test_centerline_smoothing_reduces_pose_noise():
+    rng = np.random.default_rng(3)
+    clean = np.array(oval())
+    noisy = clean + rng.normal(0.0, 0.5, clean.shape)          # pose GNSS sigma 0.5 m
+    opt_raw = RacingLineOptimizer(smoothing_window=1)
+    opt_smooth = RacingLineOptimizer(smoothing_window=7)
+    r_raw = opt_raw.resample_track(noisy)
+    r_smooth = opt_smooth.resample_track(noisy)
+    ref = opt_raw.resample_track(clean)
+
+    def err(a):
+        d = np.array([np.min(np.hypot(ref[:, 0] - x, ref[:, 1] - y)) for x, y in a])
+        return d.mean()
+    assert err(r_smooth) < 0.75 * err(r_raw)          # ~30 % menos erro de posicao (janela 7 = 3.9 m)
+    assert opt_raw.compute_curvatures(r_smooth).mean() < 0.7 * opt_raw.compute_curvatures(r_raw).mean()   # linha menos "serrilhada"

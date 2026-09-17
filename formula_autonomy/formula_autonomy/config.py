@@ -43,6 +43,7 @@ class PilotConfig:
     # Pista
     track_half_width: float = 1.80
     racing_line_safety_margin: float = 1.05
+    centerline_smoothing_window: int = 1      # pontos (0.55 m cada); 7 recomendado com pose GNSS ruidosa
     min_track_width: float = 1.9
     max_track_width: float = 5.5
 
@@ -103,6 +104,9 @@ class PilotConfig:
     # Percepcao: classificacao de cor via camera (P4). Sem camera/imagem recente cai na geometria (sinal de y).
     use_camera_color: bool = False
     camera_color_max_age: float = 0.15       # s; imagem mais velha que isso e ignorada
+
+    # Velocidade GNSS (Doppler) para detectar parada/patinagem independente das rodas ('' = desligado)
+    gnss_velocity_topic: str = ''
 
     # Telemetria CSV para analise offline ('' = desligado)
     telemetry_csv: str = ''

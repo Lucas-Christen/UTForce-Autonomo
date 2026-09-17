@@ -7,6 +7,7 @@ autonomous_pilot:
     # Pista
     track_half_width: 1.80
     racing_line_safety_margin: 1.05
+    centerline_smoothing_window: 1    # 7 quando a pose vem de EKF+GNSS (localization:=ekf_can)
     min_track_width: 1.9
     max_track_width: 5.5
 
@@ -57,6 +58,8 @@ autonomous_pilot:
 
     use_camera_color: false           # true = rotula azul/amarelo pela camera (projecao LiDAR->imagem + HSV)
     camera_color_max_age: 0.15
+
+    gnss_velocity_topic: ""           # ex.: /gps/vel (TwistWithCovarianceStamped) para anti-stuck robusto a patinagem
 
     telemetry_csv: ""                 # ex.: /tmp/fsd_telemetry.csv (grava 30 Hz para tools/analyze_tracking.py)
 

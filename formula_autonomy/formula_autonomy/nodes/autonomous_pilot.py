@@ -16,7 +16,7 @@ import numpy as np
 import rclpy
 from rclpy.executors import ExternalShutdownException
 import sensor_msgs_py.point_cloud2 as pc2
-from geometry_msgs.msg import PoseStamped, TransformStamped, Twist
+from geometry_msgs.msg import PoseStamped, TransformStamped, Twist, TwistWithCovarianceStamped
 from nav_msgs.msg import Odometry, Path
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
@@ -100,7 +100,8 @@ class FSDAutonomousRacingPilot(Node):
             track_half_width=cfg.track_half_width, safety_margin=cfg.racing_line_safety_margin,
             a_lat_max=fr.a_lat_max, a_brake=fr.a_brake_max, a_accel=fr.a_accel_max,
             v_min=fr.v_profile_min, v_max=fr.v_profile_max,
-            curvature_speed_limit_threshold=cfg.curvature_speed_limit_threshold)
+            curvature_speed_limit_threshold=cfg.curvature_speed_limit_threshold,
+            smoothing_window=cfg.centerline_smoothing_window)
         self.physics = VehiclePhysics(mass=veh.mass, wheelbase=veh.wheelbase, track_width=veh.track_width,
                                       cg_height=veh.cg_height, weight_dist_front=veh.weight_dist_front,
                                       mu_base=fr.mu, safety_margin=fr.lateral_margin)
@@ -133,6 +134,7 @@ class FSDAutonomousRacingPilot(Node):
         self.has_odom = False
         self.current_ax = self.current_ay = self.current_wz = 0.0
         self.measured_steer = 0.0        # angulo de estercamento medido nas juntas (bicycle equivalente)
+        self.gnss_speed = None           # (v, stamp) do GNSS Doppler, se configurado
 
         self.local_left_cones = []
         self.local_right_cones = []
@@ -153,6 +155,8 @@ class FSDAutonomousRacingPilot(Node):
         self.create_subscription(JointState, '/joint_states', self.joint_state_callback, qos_profile_sensor_data)
         if cfg.use_camera_color:
             self.create_subscription(Image, '/camera/image_raw', self.image_callback, qos_profile_sensor_data)
+        if cfg.gnss_velocity_topic:
+            self.create_subscription(TwistWithCovarianceStamped, cfg.gnss_velocity_topic, self.gnss_vel_callback, qos_profile_sensor_data)
 
         self.pub_cmd_vel = self.create_publisher(Twist, '/cmd_vel', 10)
         self.pub_ebs = self.create_publisher(Bool, '/ebs', 1)
@@ -260,6 +264,18 @@ class FSDAutonomousRacingPilot(Node):
         self.current_ay = float(msg.linear_acceleration.y)
         self.current_wz = float(msg.angular_velocity.z)
         self.physics.update_imu(self.current_ax, self.current_ay, self.current_wz, self.current_v)
+
+    def gnss_vel_callback(self, msg: TwistWithCovarianceStamped):
+        v = math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y)
+        self.gnss_speed = (v, msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9)
+
+    def ground_speed_for_stuck_detection(self) -> float:
+        """Velocidade usada pelo anti-stuck: a MENOR entre a do /odom (rodas/EKF) e a do GNSS recente.
+        Rodas patinando com o carro parado dao v_odom alto e v_gnss ~ 0 -> o anti-stuck passa a enxergar a parada."""
+        v = abs(self.current_v)
+        if self.gnss_speed is not None and abs(self.now_sec() - self.gnss_speed[1]) < 0.6:
+            v = min(v, self.gnss_speed[0])
+        return v
 
     def joint_state_callback(self, msg: JointState):
         """Le o esterco real das rodas dianteiras (usado na calibracao de K_us, nao o comando)."""
@@ -455,7 +471,7 @@ class FSDAutonomousRacingPilot(Node):
                 n_left=len(self.local_left_cones), n_right=len(self.local_right_cones), n_hazards=len(self.frontal_hazards))
 
         # 6. Anti-stuck (pode assumir o comando e encerrar o ciclo)
-        step = self.recovery.step(now, self.proximity_zones, self.frontal_hazards, self.current_v,
+        step = self.recovery.step(now, self.proximity_zones, self.frontal_hazards, self.ground_speed_for_stuck_detection(),
                                   final_speed, self.filtered_steer, self.current_x, self.current_y,
                                   self.get_logger())
         if step.command is not None:

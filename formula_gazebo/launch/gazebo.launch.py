@@ -34,7 +34,8 @@ def _setup(context):
     gz_share = get_package_share_directory('formula_gazebo')
     world = LaunchConfiguration('world').perform(context)
     localization = LaunchConfiguration('localization').perform(context)
-    use_ekf = localization == 'ekf'
+    use_ekf = localization in ('ekf', 'ekf_can')
+    use_can_like = localization == 'ekf_can'
     scoring = LaunchConfiguration('scoring').perform(context) == 'true'
 
     xacro_file = os.path.join(desc_share, 'urdf', 'formula.urdf.xacro')
@@ -42,6 +43,7 @@ def _setup(context):
     world_file = os.path.join(gz_share, 'worlds', f'{world}.sdf')
     bridge_config = os.path.join(gz_share, 'config', 'bridge_ekf.yaml' if use_ekf else 'bridge.yaml')
     ekf_config = os.path.join(gz_share, 'config', 'ekf.yaml')
+    cfg = lambda name: os.path.join(gz_share, 'config', name)  # noqa: E731
     if not os.path.exists(world_file):
         raise FileNotFoundError(f'mundo nao encontrado: {world_file} (gere com: ros2 run formula_gazebo gen_track --layout {world})')
 
@@ -71,7 +73,26 @@ def _setup(context):
     bridge_node = Node(package='ros_gz_bridge', executable='parameter_bridge', name='ros_gz_bridge',
                        parameters=[{'config_file': bridge_config, 'use_sim_time': True}], output='screen')
 
-    if use_ekf:
+    if use_can_like:
+        # Pilha identica a do carro: adaptador (contrato CAN) -> wheel_odometry(can_like) -> ekf_local + navsat + ekf_global
+        gps_sigma = float(LaunchConfiguration('gnss_sigma').perform(context))
+        localization_nodes = [
+            Node(package='formula_gazebo', executable='vehicle_sensor_adapter', name='vehicle_sensor_adapter', output='screen',
+                 parameters=[{'use_sim_time': True, 'gps_sigma': gps_sigma,
+                              'gps_dropout': float(LaunchConfiguration('gnss_dropout').perform(context))}]),
+            Node(package='formula_gazebo', executable='wheel_odometry', name='wheel_odometry', output='screen',
+                 parameters=[{'use_sim_time': True, 'source': 'can_like'}]),
+            Node(package='robot_localization', executable='ekf_node', name='ekf_local', output='screen',
+                 parameters=[cfg('ekf_local.yaml')], remappings=[('/odometry/filtered', '/odometry/local')]),
+            # NavSatFix -> ENU (frame map) com o MESMO datum do adaptador (no carro: datum = primeiro fix ou ponto de largada)
+            Node(package='formula_autonomy', executable='gnss_enu', name='gnss_enu', output='screen',
+                 parameters=[{'use_sim_time': True, 'datum_lat': -25.0945, 'datum_lon': -50.1633, 'default_sigma': gps_sigma}]),
+            Node(package='robot_localization', executable='ekf_node', name='ekf_global', output='screen',
+                 parameters=[cfg('ekf_global.yaml')], remappings=[('/odometry/filtered', '/odom')]),
+            Node(package='formula_gazebo', executable='localization_eval', name='localization_eval', output='screen',
+                 parameters=[{'use_sim_time': True}]),
+        ]
+    elif use_ekf:
         localization_nodes = [
             Node(package='formula_gazebo', executable='sensor_cov_relay', name='sensor_cov_relay', output='screen',
                  parameters=[{'use_sim_time': True}]),
@@ -112,8 +133,8 @@ def generate_launch_description():
                               description='Nome do mundo em formula_gazebo/worlds (sem .sdf): track, oval, autocross_a, skidpad, acceleration'),
         DeclareLaunchArgument('gnss_sigma', default_value='0.05', description='Desvio-padrao (m) do GNSS simulado (RTK ~0.05; GNSS simples ~1.0)'),
         DeclareLaunchArgument('gnss_dropout', default_value='0.0', description='Fracao de amostras GNSS perdidas (0-1)'),
-        DeclareLaunchArgument('localization', default_value='ground_truth', choices=['ground_truth', 'ekf'],
-                              description='Fonte de /odom e da TF odom->base_footprint'),
+        DeclareLaunchArgument('localization', default_value='ground_truth', choices=['ground_truth', 'ekf', 'ekf_can'],
+                              description='ground_truth | ekf (GNSS RTK simulado direto) | ekf_can (contrato CAN: adaptador + ekf_local + navsat + ekf_global)'),
         DeclareLaunchArgument('scoring', default_value='false',
                               description='Lanca o no scorer (cones derrubados; requer mundo com --dynamic-cones)'),
         OpaqueFunction(function=_setup),

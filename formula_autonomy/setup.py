@@ -26,6 +26,7 @@ setup(
         'console_scripts': [
             'autonomous_pilot = formula_autonomy.nodes.autonomous_pilot:main',
             'camera_viewer = formula_autonomy.nodes.camera_viewer:main',
+            'gnss_enu = formula_autonomy.nodes.gnss_enu:main',
         ],
     },
 )

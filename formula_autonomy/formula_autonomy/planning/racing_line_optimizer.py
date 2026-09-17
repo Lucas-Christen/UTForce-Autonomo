@@ -18,8 +18,9 @@ import math
 
 class RacingLineOptimizer:
     def __init__(self, track_half_width=1.80, safety_margin=1.05, a_lat_max=None, a_brake=2.8, a_accel=1.8,
-                 v_min=2.2, v_max=3.8, curvature_speed_limit_threshold=0.02):
+                 v_min=2.2, v_max=3.8, curvature_speed_limit_threshold=0.02, smoothing_window=1):
         self.track_half_width = track_half_width
+        self.smoothing_window = int(smoothing_window)   # >1 liga a media movel da centerline gravada (pose ruidosa)
         self.safety_margin = safety_margin
         # Envelope de aderencia (compartilhado com VehiclePhysics via FrictionEnvelope); padrao historico 1.10*g*0.65
         self.a_lat_max = float(a_lat_max) if a_lat_max is not None else 1.10 * 9.81 * 0.65
@@ -40,6 +41,12 @@ class RacingLineOptimizer:
         pts = np.array(raw_points, dtype=np.float64)
         if len(pts) < 10:
             return pts
+        # Pose ruidosa (EKF+GNSS): a media movel precisa vir ANTES da reamostragem por arco, senao o serrilhado
+        # infla o comprimento de arco (392 waypoints em vez de ~220 na validacao de 2026-09-16) e fixa o ruido.
+        if self.smoothing_window > 1:
+            raw_step = float(np.median(np.hypot(*np.diff(pts, axis=0).T))) or target_spacing
+            w_raw = int(round(self.smoothing_window * target_spacing / max(raw_step, 1e-3))) | 1
+            pts = self.smooth_closed(pts, max(3, w_raw))
 
         # Garante fechamento do loop conectando o último ponto ao primeiro
         if np.linalg.norm(pts[-1] - pts[0]) > 0.4:
@@ -59,8 +66,23 @@ class RacingLineOptimizer:
 
         resampled_x = np.interp(sample_dists, cum_dist, pts[:, 0])
         resampled_y = np.interp(sample_dists, cum_dist, pts[:, 1])
+        out = np.column_stack([resampled_x, resampled_y])
+        return self.smooth_closed(out, 3) if self.smoothing_window > 1 else out
 
-        return np.column_stack([resampled_x, resampled_y])
+    @staticmethod
+    def smooth_closed(pts, window):
+        """Media movel circular (janela impar) sobre a linha reamostrada: remove o ruido de pose (GNSS) da
+        centerline gravada antes da otimizacao. Com 0.55 m/pt, janela 7 ~ 3.9 m."""
+        pts = np.asarray(pts, dtype=np.float64)
+        w = int(window) | 1
+        if len(pts) < w:
+            return pts
+        k = np.ones(w) / w
+        half = w // 2
+        padded = np.vstack([pts[-half:], pts, pts[:half]])
+        sx = np.convolve(padded[:, 0], k, mode='valid')
+        sy = np.convolve(padded[:, 1], k, mode='valid')
+        return np.column_stack([sx, sy])
 
     def compute_tangents_and_normals(self, pts):
         """
