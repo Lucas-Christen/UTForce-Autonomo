@@ -291,10 +291,11 @@ class RacingLineOptimizer:
           - optimal_points: coordenadas (x, y) da Racing Line
           - target_velocities: velocidades físicas ótimas em m/s
           - curvatures: curvaturas ao longo da pista
+          - offsets: deslocamento lateral de projeto de cada waypoint em relacao a centerline (m, + = esquerda)
         """
         resampled = self.resample_track(recorded_centerline, target_spacing=0.55)
         opt_points, opt_alpha = self.optimize_racing_line(resampled)
         curvatures = self.compute_curvatures(opt_points)
         velocities = self.profile_velocities(opt_points, curvatures)
 
-        return opt_points, velocities, curvatures
+        return opt_points, velocities, curvatures, np.asarray(opt_alpha, dtype=np.float64)

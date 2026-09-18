@@ -24,9 +24,10 @@ def oval(n=400, straight=22.5, r=12.0):
 
 def test_pipeline_shapes_and_bounds():
     opt = RacingLineOptimizer(track_half_width=1.80, safety_margin=1.05)
-    pts, vels, curvs = opt.generate_optimal_racing_line(oval())
+    pts, vels, curvs, offsets = opt.generate_optimal_racing_line(oval())
     n = len(pts)
-    assert n >= 30 and vels.shape == (n,) and curvs.shape == (n,)
+    assert n >= 30 and vels.shape == (n,) and curvs.shape == (n,) and offsets.shape == (n,)
+    assert np.all(np.abs(offsets) <= 1.80 - 1.05 + 1e-6)
     assert np.all(vels >= 2.2 - 1e-9) and np.all(vels <= 3.8 + 1e-9)
     assert np.all(curvs >= 0.0) and np.all(curvs <= 0.60)
 
@@ -80,7 +81,7 @@ def test_oval_optimized_line_has_lower_peak_curvature():
 
 def test_velocity_profile_respects_brake_and_accel_limits():
     opt = RacingLineOptimizer()
-    pts, vels, curvs = opt.generate_optimal_racing_line(oval())
+    pts, vels, curvs, _offsets = opt.generate_optimal_racing_line(oval())
     n = len(pts)
     for i in range(n):
         ds = np.linalg.norm(pts[(i + 1) % n] - pts[i])

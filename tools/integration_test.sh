@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Teste de integracao headless: Gazebo (servidor, sem GUI) + piloto autonomo por N segundos.
 # Uso: tools/integration_test.sh [--duration 300] [--params <pilot.yaml>] [--world <nome>] [--out-dir <dir>]
-#                                [--min-laps 2] [--max-anti-stuck 0]
+#                                [--min-laps 2] [--max-anti-stuck 0] [--gazebo-args "..."] [--pilot-args "overlay:=<yaml>"]
 # Saida: <out-dir>/{sim.log,pilot.log,topics.log,summary.json}; codigo 0 se os criterios forem atendidos.
 set -o pipefail
 
-DURATION=300; PARAMS=""; WORLD=""; OUT_DIR=""; MIN_LAPS=2; MAX_STUCK=0; GZ_ARGS=""
+DURATION=300; PARAMS=""; WORLD=""; OUT_DIR=""; MIN_LAPS=2; MAX_STUCK=0; GZ_ARGS=""; PILOT_ARGS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --duration) DURATION="$2"; shift 2;;
@@ -15,6 +15,7 @@ while [ $# -gt 0 ]; do
     --min-laps) MIN_LAPS="$2"; shift 2;;
     --max-anti-stuck) MAX_STUCK="$2"; shift 2;;
     --gazebo-args) GZ_ARGS="$2"; shift 2;;
+    --pilot-args) PILOT_ARGS="$2"; shift 2;;
     *) echo "argumento desconhecido: $1"; exit 2;;
   esac
 done
@@ -29,6 +30,7 @@ source /opt/ros/jazzy/setup.bash
 # shellcheck disable=SC1091
 source "$WS_DIR/install/setup.bash"
 export QT_QPA_PLATFORM=offscreen
+if pgrep -f "gz sim" >/dev/null 2>&1; then echo "[abort] ja existe um 'gz sim' rodando (outra sessao publicaria /odom e contaminaria o teste)"; exit 3; fi
 
 PIDS=()
 cleanup() {
@@ -61,7 +63,7 @@ done
 echo "[integration] /odom ok apos ~${i}s; iniciando piloto ..."
 
 PARAMS_ARG=""; [ -n "$PARAMS" ] && PARAMS_ARG="params_file:=$PARAMS"
-ros2 launch formula_autonomy pilot.launch.py $PARAMS_ARG > "$OUT_DIR/pilot.log" 2>&1 &
+ros2 launch formula_autonomy pilot.launch.py $PARAMS_ARG $PILOT_ARGS > "$OUT_DIR/pilot.log" 2>&1 &
 PIDS+=($!)
 
 sleep 15

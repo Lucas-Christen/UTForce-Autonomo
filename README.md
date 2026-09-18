@@ -75,7 +75,13 @@ ros2 launch formula_gazebo gazebo.launch.py            # args: rviz:=false | hea
 **Terminal 2 — piloto autônomo**
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/ros2_ws/install/setup.bash
-ros2 launch formula_autonomy pilot.launch.py           # params_file:=<meu.yaml> para outra configuração
+ros2 launch formula_autonomy pilot.launch.py           # params_file:=<meu.yaml> | overlay:=<só as chaves alteradas>
+```
+
+**Pilha de localização do carro (contrato CAN) em vez do ground truth**
+```bash
+ros2 launch formula_gazebo gazebo.launch.py headless:=true rviz:=false localization:=ekf_can gnss_sigma:=1.5   # M8N; 0.05 = RTK
+ros2 launch formula_autonomy pilot.launch.py overlay:=$(ros2 pkg prefix formula_autonomy)/share/formula_autonomy/config/pilot_overlay_gnss.yaml
 ```
 
 **Opcionais**
@@ -113,6 +119,11 @@ Todos os parâmetros (velocidades, lookahead, geometria do veículo, cronômetro
 | `/imu/data` | `sensor_msgs/Imu` | 100 Hz |
 | `/camera/image_raw` | `sensor_msgs/Image` | 640×360 @ 15 Hz |
 | `/joint_states` | `sensor_msgs/JointState` | Gazebo → RSP e piloto (esterço medido p/ calibração) |
+| `/vehicle/wheel_speeds`, `/vehicle/steering_angle` | `Float32MultiArray` [fl,fr,rl,rr] m/s, `Float32` rad | contrato CAN (`vehicle_sensor_adapter` no sim; bridge CAN no carro) |
+| `/imu/data_raw`, `/imu/data_fused` | `sensor_msgs/Imu` | BNO085 bruto (gyro) e fundido (yaw absoluto) — contrato CAN |
+| `/gps/fix`, `/gps/vel` | `NavSatFix`, `TwistWithCovarianceStamped` | NEO-M8N (ou RTK) 10 Hz — contrato CAN |
+| `/odom_wheel/measured`, `/odometry/gps`, `/odometry/local`, `/odometry/landmarks` | `nav_msgs/Odometry` | entradas do `ekf_global` (rodas, GNSS em ENU, EKF local, pose por landmarks do piloto) |
+| `/vehicle/slip`, `/localization/ate` | `Bool`, `Float32` | patinagem detectada (rodas × GNSS Doppler); erro de pose vs ground truth (só no sim) |
 | `/clock` | — | Gazebo → ROS |
 | `/racing/*` | `Path` / `Marker(Array)` | visualização no RViz |
 
@@ -123,15 +134,21 @@ Todos os parâmetros (velocidades, lookahead, geometria do veículo, cronômetro
 ```bash
 tools/integration_test.sh --duration 240 --min-laps 2            # Gazebo headless + piloto → .integration/<ts>/summary.json
 tools/integration_test.sh --world autocross_a --duration 330     # outra pista
-tools/integration_test.sh --gazebo-args "localization:=ekf"      # EKF (robot_localization) no lugar do ground truth
+tools/integration_test.sh --gazebo-args "localization:=ekf"      # EKF (robot_localization) + GNSS RTK simulado direto
+tools/record_ekf_bag.sh --gazebo-args "localization:=ekf_can gnss_sigma:=1.5" --pilot-args "overlay:=<pilot_overlay_gnss.yaml>"   # pilha do carro + bag
+python3 tools/analyze_ekf_bag.py .integration/bags/<run>/bag       # janelas de erro, gaps, resíduos GNSS, início da divergência
 tools/kus_ab_study.sh --runs 2 --duration 150                    # A/B do estimador de K_us com telemetria
 ros2 run formula_gazebo gen_track --layout autocross_a --out-dir formula_gazebo/worlds   # oval | autocross_a | skidpad | acceleration
 python3 tools/analyze_tracking.py <telemetria.csv> <pilot.log>   # atraso do atuador, saturação do FB, erro lateral
 ```
 
-Args do `gazebo.launch.py`: `rviz`, `headless`, `world`, `localization` (`ground_truth`|`ekf`), `scoring`. Parâmetros novos do piloto em `pilot.yaml`: `kus_estimator`, `vehicle.steer_lead_time`, `friction.*`, `curvature_*`, `use_landmark_correction`, `use_camera_color`, `mission`, `recovery_safe_stop_latch`, `telemetry_csv`.
+Args do `gazebo.launch.py`: `rviz`, `headless`, `world`, `localization` (`ground_truth`|`ekf`|`ekf_can`), `gnss_sigma`, `gnss_dropout`, `scoring`. Parâmetros do piloto em `pilot.yaml` (sobrescreva com `overlay:=`): `kus_estimator`, `vehicle.steer_lead_time`, `friction.*`, `curvature_*`, `centerline_smoothing_window`, `gnss_velocity_topic`, `use_landmark_correction` + `landmark_output` (`offset`|`ekf`) + `landmark_gate*`, `use_camera_color`, `mission`, `recovery_safe_stop_latch`, `telemetry_csv`.
 
 ## 📝 Histórico
+
+* **v2.5 (2026-09-17) — P9, precisão de cone com GNSS não-RTK:** três abordagens implementadas e medidas em bag/telemetria (σ 1,5 m). (a) landmarks → EKF (`landmark_output: ekf`, `/odometry/landmarks` como `odom2`, associação iterativa ciente do lado, gate adaptativo, dedupe do mapa): **descartado** — com ~1 cone visível por lado e mapa de 0,6 m de erro a associação é ambígua e medidas erradas de 2 m arrastam o EKF; (b) restrição de corredor (`corridor_constraint`): insuficiente sozinha; (c) voltas 2+ dirigidas pela percepção (`racing_target_source: perception`: cones vistos + offset lateral/velocidade da racing line) + memória espacial por dead reckoning (`spatial_memory_frame`) + gate do anel no FSM contra perigos fantasmas. Infra: `pilot.launch.py overlay:=`, `config/pilot_overlay_gnss.yaml`, `tools/analyze_landmark_bag.py`, scripts abortam se já há `gz sim`. Resultado (σ 1,5 m): melhor corrida 3 voltas com 2 anti-stuck e ATE 0,67 m (antes: 1 volta, 3–17 anti-stuck); a V1 ainda perde a pista em ~45 % das corridas (cone único externo em curva + fallback dependente da pose) — próximo passo é um fallback livre de pose (curvatura do giroscópio). Baseline ground truth inalterado: 6 voltas em 240 s, 46,2 s, 0 anti-stuck. Detalhes na nota do vault `🔗 Plano Sim-para-Carro (v2.4)`, seção P9.
+
+* **v2.4 (2026-09-16) — pilha sim → carro sobre o contrato CAN:** `vehicle_sensor_adapter` publica os tópicos da telemetria do carro (rodas TLE4922, BNO085, NEO-M8N, AS5600); `wheel_odometry --source can_like` com detector de patinagem; `gnss_enu` (NavSatFix → ENU; substitui o `navsat_transform_node`, que devolvia (0,0)); EKF em dois estágios (`ekf_local` odom→base, `ekf_global` map→odom) via `localization:=ekf_can gnss_sigma:=… gnss_dropout:=…`; centerline suavizada antes da reamostragem (`centerline_smoothing_window`); anti-stuck usa `min(v_odom, v_gnss)` e enxerga patinagem. Validado com 5 bags: RTK 3 voltas ATE 0,05→0,21 m; M8N (σ 1,5 m) estável em 0,7 m mas colide na volta 2 (margem ao cone ≈ 0,75 m) → motivou o P9.
 
 * **v2.3 (2026-09-16) — localização estável:** `wheel_odometry` (velocidade medida via `/joint_states`), `gnss_sim` (RTK simulado, `gnss_sigma`/`gnss_dropout`) fundido no EKF, `record_ekf_bag.sh` + `analyze_ekf_bag.py`. Causa raiz da divergência do EKF achada no bag: patinagem das rodas com o carro travado num cone — odometria de rodas sozinha é inobservável a isso; com GNSS o erro fica em 0,05 m (máx 0,17 m em 300 s).
 

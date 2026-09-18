@@ -1,0 +1,16 @@
+# Overlay para pose vinda de EKF + GNSS (localization:=ekf_can): ros2 launch formula_autonomy pilot.launch.py overlay:=<este arquivo>
+# Sobrescreve apenas estas chaves de pilot.yaml.
+autonomous_pilot:
+  ros__parameters:
+    use_sim_time: true
+    centerline_smoothing_window: 11    # a centerline gravada herda o ruido da pose; suaviza antes de reamostrar
+    gnss_velocity_topic: "/gps/vel"    # anti-stuck ve patinagem (rodas x Doppler)
+    racing_target_source: perception   # P9: voltas 2+ dirigidas pelos cones vistos; racing line da offset lateral + velocidade
+    corridor_constraint: false         # (P9-b, redundante com perception; falhou sozinho: so atua quando ainda ha Delaunay)
+    spatial_memory_frame: dead_reckoning   # memoria de perigos (4.5 s) sem os saltos da pose GNSS -> sem "COLADO NO BICO (4.50m)" fantasma
+    # Landmarks -> EKF (P9, experimento descartado com GNSS classe M8N: 3-5 cones visiveis + mapa com 0,6 m de erro =
+    # associacao ambigua; medidas erradas de 2 m puxavam o EKF). Codigo mantido para RTK/mapa externo:
+    use_landmark_correction: false
+    landmark_output: ekf
+    landmark_gate: 1.5
+    landmark_min_pairs: 3

@@ -1,4 +1,5 @@
-# EKF global (map -> odom): rodas (vx) + giroscopio + heading do BNO085 fundido + posicao GNSS via navsat_transform.
+# EKF global (map -> odom): rodas (vx) + giroscopio + heading do BNO085 fundido + posicao GNSS (gnss_enu)
+# + P9: pose corrigida por landmarks (cones vistos x mapa da volta 1) publicada pelo piloto em /odometry/landmarks.
 ekf_global:
   ros__parameters:
     use_sim_time: true
@@ -13,11 +14,17 @@ ekf_global:
     odom0: /odom_wheel/measured
     odom0_config: [false, false, false,  false, false, false,  true, false, false,  false, false, false,  false, false, false]
     odom0_queue_size: 10
-    # GNSS convertido para o frame map pelo navsat_transform_node (x, y)
+    # GNSS convertido para o frame map pelo no gnss_enu (x, y)
     odom1: /odometry/gps
     odom1_config: [true, true, false,  false, false, false,  false, false, false,  false, false, false,  false, false, false]
     odom1_queue_size: 5
     odom1_pose_rejection_threshold: 8.0
+    # Landmarks (P9): x, y, yaw no frame map; so existe apos a volta 1 e com use_landmark_correction + landmark_output: ekf.
+    # Rejeicao Mahalanobis: associacao errada (cone vizinho, ~5 m) fica a dezenas de sigmas e e descartada.
+    odom2: /odometry/landmarks
+    odom2_config: [true, true, false,  false, false, true,  false, false, false,  false, false, false,  false, false, false]
+    odom2_queue_size: 5
+    odom2_pose_rejection_threshold: 8.0
     # BNO085 fundido: yaw absoluto (magnetometro) + yaw rate
     imu0: /imu/data_fused
     imu0_config: [false, false, false,  false, false, true,  false, false, false,  false, false, true,  false, false, false]

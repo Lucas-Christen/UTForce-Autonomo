@@ -36,6 +36,7 @@ class RecoveryFSM:
         self.max_attempts = max_attempts
         self.safe_stop_duration = safe_stop_duration
         self.safe_stop_latch = safe_stop_latch     # True = EBS: permanece em SAFE_STOP ate reset()
+        self.hazard_bumper_gate = 1.2              # m; perigo frontal da memoria exige bumper < isso para virar "colado"
         self.state = 'NORMAL'
         self.stuck_timer_start: Optional[float] = None
         self.state_timer_start: Optional[float] = None
@@ -146,8 +147,10 @@ class RecoveryFSM:
         # Deteccao de bloqueio (apenas em NORMAL)
         if self.state == 'NORMAL':
             bumper_front = min(zones['FRONT_LEFT'], zones['FRONT_RIGHT'])
+            # perigo "colado no bico" so conta se o anel de proximidade (verdade fisica) tambem ve algo perto:
+            # com pose ruidosa a memoria espacial reprojeta cones da borda para a frente do carro (fantasmas)
             has_close_hazard = (len(frontal_hazards) > 0 and frontal_hazards[0][0] < 0.70
-                                and abs(frontal_hazards[0][1]) < 0.50)
+                                and abs(frontal_hazards[0][1]) < 0.50 and bumper_front < self.hazard_bumper_gate)
             is_stopped = abs(current_v) < 0.15
 
             if (bumper_front < 0.50 or has_close_hazard) and is_stopped:

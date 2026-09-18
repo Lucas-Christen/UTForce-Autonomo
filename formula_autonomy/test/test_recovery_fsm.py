@@ -91,3 +91,18 @@ def test_safe_stop_after_max_attempts_then_resume():
     zones['FRONT_LEFT'] = 4.5
     step = fsm.step(t + 5.5, zones, [], 0.0, 2.0, 0.0, 0.0, 0.0, log)
     assert fsm.state == 'NORMAL' and fsm.stuck_attempts == 0 and step.command is None
+
+
+def test_phantom_memory_hazard_ignored_when_bumper_is_clear():
+    """Perigo frontal vindo da memoria espacial (pose ruidosa) com anel de proximidade livre: NAO dispara re."""
+    fsm = RecoveryFSM(max_steer=0.44)
+    log = Log()
+    zones = default_zones()                       # tudo livre (>= 4.5 m)
+    t = 100.0
+    for k in range(5):
+        step = fsm.step(t + 0.1 * k, zones, [(0.4, 0.1)], 0.0, 2.0, 0.0, 0.0, 0.0, log)
+    assert fsm.state == 'NORMAL' and not any('COLADO' in m for m in log.msgs)
+    # mesmo perigo com o bumper confirmando (< 1.2 m): dispara
+    zones['FRONT_RIGHT'] = 0.9
+    fsm.step(t + 1.0, zones, [(0.4, 0.1)], 0.0, 2.0, 0.0, 0.0, 0.0, log)
+    assert fsm.state == 'REVERSING' and any('COLADO' in m for m in log.msgs)

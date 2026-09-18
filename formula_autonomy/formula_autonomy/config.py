@@ -99,7 +99,34 @@ class PilotConfig:
     landmark_gate: float = 1.0               # m, raio de associacao
     landmark_min_obs: int = 3                # observacoes minimas para um cone virar landmark confiavel
     landmark_min_pairs: int = 4
-    landmark_correction_gain: float = 0.3    # fracao da correcao aplicada por ciclo (filtro)
+    landmark_correction_gain: float = 0.3    # fracao da correcao aplicada por ciclo (filtro; modo 'offset')
+    # P9: 'offset' = o piloto corrige a pose internamente e publica TF map->odom (uso com localization ground_truth/ekf);
+    #     'ekf'    = publica a pose corrigida como nav_msgs/Odometry para o ekf_global fundir (localization:=ekf_can)
+    landmark_output: str = 'offset'
+    landmark_topic: str = '/odometry/landmarks'
+    landmark_gate_max: float = 2.5           # m; teto do gate adaptativo (< meio espacamento dos cones de um lado)
+    landmark_gate_cov_scale: float = 2.0     # gate = base + scale * sigma_pose (da covariancia do /odom)
+    landmark_iterations: int = 3             # passos de re-associacao (ICP curto)
+    landmark_side_aware: bool = True         # so associa cone esquerdo com landmark esquerdo (e vice-versa)
+    landmark_min_sigma_xy: float = 0.15      # m; piso da incerteza da medida de pose por landmarks
+    landmark_min_sigma_yaw_deg: float = 1.0
+    landmark_merge_radius: float = 1.2       # m; ao congelar, funde landmarks do mesmo lado mais proximos que isso
+
+    # P9 (corredor): nas voltas 2+, limita o alvo da racing line ao corredor dos cones vistos agora
+    # (|lateral ate a centerline de Delaunay| <= half_width - safety_margin + slack). Imune ao erro de pose entre voltas.
+    corridor_constraint: bool = False
+    # P9-c: fonte do alvo nas voltas 2+. 'global' = waypoint da racing line (pose global precisa; ground truth/RTK);
+    # 'perception' = centerline de Delaunay dos cones vistos + offset lateral e velocidade da racing line (pose ruidosa)
+    racing_target_source: str = 'global'
+    perception_hold_s: float = 1.5           # s sem cone (voltas 2+): mantem a direcao do ultimo alvo de percepcao antes do global
+    # Volta 1 sem cone algum: 'wrap' = ponto da centerline gravada (indice pode dar a volta; comportamento da run G, 3 voltas
+    # com M8N) | 'arc' = extrapola o arco dos ultimos 3 m gravados (com pose ruidosa a curvatura estimada e aleatoria: run K)
+    v1_no_cone_fallback: str = 'wrap'
+    global_fallback_max_lateral: float = 1.5 # m; |ty| maximo do waypoint global usado como fallback (pose ruidosa)
+    # Frame da memoria espacial (camada 3, TTL 4.5 s): 'pose' = pose global do /odom; 'dead_reckoning' = integra
+    # v e giroscopio localmente (imune aos saltos da pose GNSS, que criam perigos fantasmas a frente do carro)
+    spatial_memory_frame: str = 'pose'
+    corridor_slack: float = 0.15             # m alem do afastamento maximo de projeto da racing line
 
     # Percepcao: classificacao de cor via camera (P4). Sem camera/imagem recente cai na geometria (sinal de y).
     use_camera_color: bool = False

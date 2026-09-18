@@ -1,0 +1,4 @@
+# Overlay vazio (padrao do argumento `overlay` do pilot.launch.py): nada sobrescreve pilot.yaml.
+autonomous_pilot:
+  ros__parameters:
+    use_sim_time: true

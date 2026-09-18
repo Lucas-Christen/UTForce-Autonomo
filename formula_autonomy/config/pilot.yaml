@@ -55,6 +55,19 @@ autonomous_pilot:
     landmark_min_obs: 3
     landmark_min_pairs: 4
     landmark_correction_gain: 0.3
+    landmark_output: offset           # offset (TF map->odom interno) | ekf (publica /odometry/landmarks para o ekf_global; P9)
+    landmark_gate_max: 2.5            # teto do gate adaptativo (gate = landmark_gate + 2*sigma da pose do /odom)
+    landmark_iterations: 3            # re-associacoes por ciclo (ICP curto)
+    landmark_side_aware: true
+    landmark_merge_radius: 1.2        # ao congelar o mapa, funde duplicatas do mesmo lado (ruido de pose da volta 1)
+
+    racing_target_source: global      # global (waypoint da racing line) | perception (Delaunay ao vivo + offset/velocidade da racing line; P9)
+    perception_hold_s: 1.5            # (perception, voltas 2+) s sem cone mantendo a direcao do ultimo alvo
+    v1_no_cone_fallback: wrap         # volta 1 sem cones: wrap (centerline gravada) | arc (extrapola o arco gravado; experimental)
+    global_fallback_max_lateral: 1.5  # (perception) |ty| max do waypoint global de fallback
+    spatial_memory_frame: pose        # pose | dead_reckoning (memoria de perigos integra v + giroscopio; pose ruidosa)
+    corridor_constraint: false        # true = alvo da racing line preso ao corredor dos cones vistos (pose ruidosa; P9)
+    corridor_slack: 0.15
 
     use_camera_color: false           # true = rotula azul/amarelo pela camera (projecao LiDAR->imagem + HSV)
     camera_color_max_age: 0.15
