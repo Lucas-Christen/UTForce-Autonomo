@@ -61,7 +61,7 @@ autonomous_pilot:
     landmark_side_aware: true
     landmark_merge_radius: 1.2        # ao congelar o mapa, funde duplicatas do mesmo lado (ruido de pose da volta 1)
 
-    racing_target_source: global      # global (waypoint da racing line) | perception (Delaunay ao vivo + offset/velocidade da racing line; P9)
+    racing_target_source: global      # global (waypoint da racing line) | perception (Delaunay ao vivo + offset/velocidade da racing line; P9) | fsd (caminho da FaSTTUBe, exige path_planner: fsd)
     perception_hold_s: 1.5            # (perception, voltas 2+) s sem cone mantendo a direcao do ultimo alvo
     v1_no_cone_fallback: wrap         # volta 1 sem cones: wrap (centerline gravada) | arc (extrapola o arco gravado; experimental)
     global_fallback_max_lateral: 1.5  # (perception) |ty| max do waypoint global de fallback
@@ -71,6 +71,13 @@ autonomous_pilot:
 
     use_camera_color: false           # true = rotula azul/amarelo pela camera (projecao LiDAR->imagem + HSV)
     camera_color_max_age: 0.15
+
+    # Caminho entre cones fora da racing line: delaunay (historico) | fsd (ft-fsd-path-planning, FaSTTUBe)
+    path_planner: delaunay
+    fsd_mission: autocross
+    fsd_cone_radius: 20.0
+    fsd_path_stale_s: 0.5
+    sim_cone_colors_world: ""         # SO SIMULACAO: ex. autocross_a = cor dos cones lida do mundo SDF
 
     gnss_velocity_topic: ""           # ex.: /gps/vel (TwistWithCovarianceStamped) para anti-stuck robusto a patinagem
 
@@ -93,6 +100,7 @@ autonomous_pilot:
     vehicle.weight_dist_front: 0.45
     vehicle.max_steer: 0.44
     vehicle.steer_lead_time: 0.0            # s; experimental (P1): compensa o atraso do atuador medido em ~0.6 s
+    vehicle.steer_lead_filter_tau: 0.15     # s; passa-baixa na derivada do lead (0 = sem filtro, ruidoso)
 
     # Envelope de aderencia UNICO (VehiclePhysics online + perfil G-G da racing line)
     friction.mu: 1.35

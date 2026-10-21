@@ -21,7 +21,7 @@ while [ $# -gt 0 ]; do
 done
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-WS_DIR="${ROS2_WS:-$HOME/ros2_ws}"
+WS_DIR="${ROS2_WS:-$HOME/dev/ros2_ws}"
 OUT_DIR="${OUT_DIR:-$REPO_DIR/.integration/$(date +%Y%m%d-%H%M%S)}"
 mkdir -p "$OUT_DIR"
 

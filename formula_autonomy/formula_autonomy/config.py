@@ -35,6 +35,7 @@ class VehicleParams:
     weight_dist_front: float = 0.45
     max_steer: float = 0.44
     steer_lead_time: float = 0.0            # s; >0 ativa a compensacao de avanco do atuador (atraso medido ~0.6 s)
+    steer_lead_filter_tau: float = 0.15     # s; passa-baixa na derivada do lead (0 = sem filtro)
 
 
 @dataclass
@@ -117,6 +118,8 @@ class PilotConfig:
     corridor_constraint: bool = False
     # P9-c: fonte do alvo nas voltas 2+. 'global' = waypoint da racing line (pose global precisa; ground truth/RTK);
     # 'perception' = centerline de Delaunay dos cones vistos + offset lateral e velocidade da racing line (pose ruidosa)
+    # 'fsd' = ignora a racing line e segue o caminho do ft-fsd-path-planning (centro da pista) com racing_speeds;
+    #         exige path_planner: fsd. A racing line atual nao conhece as bordas reais (autocross_a: alvo a 0.03 m de cone).
     racing_target_source: str = 'global'
     perception_hold_s: float = 1.5           # s sem cone (voltas 2+): mantem a direcao do ultimo alvo de percepcao antes do global
     # Volta 1 sem cone algum: 'wrap' = ponto da centerline gravada (indice pode dar a volta; comportamento da run G, 3 voltas
@@ -131,6 +134,17 @@ class PilotConfig:
     # Percepcao: classificacao de cor via camera (P4). Sem camera/imagem recente cai na geometria (sinal de y).
     use_camera_color: bool = False
     camera_color_max_age: float = 0.15       # s; imagem mais velha que isso e ignorada
+
+    # Planejador de caminho entre cones fora da racing line (volta 1, CORRIDA, fallback):
+    # 'delaunay' = triangulacao + heuristicas proprias (historico) | 'fsd' = ft-fsd-path-planning da FaSTTUBe sobre o
+    # mapa global de cones (sem cor). Sem a biblioteca instalada ou sem caminho recente, cai no Delaunay.
+    path_planner: str = 'delaunay'
+    fsd_mission: str = 'autocross'           # MissionTypes da biblioteca (autocross | trackdrive | acceleration | skidpad)
+    fsd_cone_radius: float = 20.0            # m; cones do mapa global passados ao planejador
+    fsd_path_stale_s: float = 0.5            # s; caminho mais velho que isso e ignorado
+    # SO SIMULACAO: cor dos cones lida do mundo SDF (nome do mundo do formula_gazebo ou caminho .sdf) para
+    # validar planejamento/controle sem depender da camera. '' = desligado (cones sem cor ao planejador).
+    sim_cone_colors_world: str = ''
 
     # Velocidade GNSS (Doppler) para detectar parada/patinagem independente das rodas ('' = desligado)
     gnss_velocity_topic: str = ''

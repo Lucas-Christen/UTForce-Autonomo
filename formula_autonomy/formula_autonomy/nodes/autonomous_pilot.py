@@ -50,6 +50,7 @@ from formula_autonomy.perception import (
     ConeDetector,
     GlobalConeMap,
     SpatialMemory,
+    WorldConeColors,
     compute_proximity_zones,
     default_zones,
 )
@@ -58,6 +59,7 @@ from std_msgs.msg import Bool
 from std_srvs.srv import Trigger
 
 from formula_autonomy.planning import (
+    FsdPathPlanner,
     clamp_lateral,
     constrain_to_corridor,
     hold_last_target,
@@ -68,6 +70,7 @@ from formula_autonomy.planning import (
     TrackTriangulator,
     estimate_upcoming_curvature,
     fallback_recorded_target,
+    lookahead_cones,
     select_cone_target,
 )
 from formula_autonomy.viz import (
@@ -97,6 +100,21 @@ class FSDAutonomousRacingPilot(Node):
         self.last_image = None          # (numpy BGR, stamp_sec)
         self.color_stats = {'blue': 0, 'yellow': 0, 'orange': 0, 'none': 0}
         self.cone_map = GlobalConeMap()
+        self.fsd_planner = None
+        if cfg.path_planner == 'fsd':
+            self.fsd_planner = FsdPathPlanner(cfg.fsd_mission, cfg.fsd_cone_radius, cfg.fsd_path_stale_s)
+            if self.fsd_planner.available:
+                self.fsd_planner.warm_up()
+                self.get_logger().info(f'🧭 Planejador de caminho: ft-fsd-path-planning (missão {cfg.fsd_mission})')
+            else:
+                self.get_logger().warn('🧭 path_planner=fsd mas fsd_path_planning não está instalado; usando Delaunay')
+                self.fsd_planner = None
+        self.fsd_stats = {'used': 0, 'fallback': 0}
+        self.world_colors = None
+        if cfg.sim_cone_colors_world:
+            self.world_colors = WorldConeColors.from_world(cfg.sim_cone_colors_world)
+            self.get_logger().warn(f'🎨 [SÓ SIMULAÇÃO] cor dos cones lida do mundo {cfg.sim_cone_colors_world} '
+                                   f'({len(self.world_colors.cones)} cones)')
         # P3-B: mapa de landmarks e deslocamento map<-odom (dx, dy, dyaw). Pose "de trabalho" do piloto = pose em map.
         self.landmarks = LandmarkMap(gate=cfg.landmark_gate, min_obs_for_use=cfg.landmark_min_obs)
         self.map_offset = (0.0, 0.0, 0.0)
@@ -124,6 +142,7 @@ class FSDAutonomousRacingPilot(Node):
                                       cg_height=veh.cg_height, weight_dist_front=veh.weight_dist_front,
                                       mu_base=fr.mu, safety_margin=fr.lateral_margin)
         self.physics.steer_lead_time = veh.steer_lead_time
+        self.physics.steer_lead_filter_tau = veh.steer_lead_filter_tau
         self.recovery = RecoveryFSM(max_steer=veh.max_steer, max_attempts=cfg.recovery_max_attempts,
                                     safe_stop_duration=cfg.recovery_safe_stop_duration,
                                     safe_stop_latch=cfg.recovery_safe_stop_latch)
@@ -506,9 +525,15 @@ class FSDAutonomousRacingPilot(Node):
 
         # 2/3. Alvo e velocidade-alvo
         tri_pts, tri_widths = self.update_delaunay_triangulation()
+        if self.fsd_planner is not None:
+            self.fsd_planner.request(self.cone_map.cones, self.pose, now,
+                                     color_of=self.world_colors.color_at if self.world_colors else None)
         recovery_state_at_start = self.recovery.state
+        fsd_target = None
+        follow_racing_line = (self.mode == 'RACING_LINE' and self.racing_line is not None
+                              and not (cfg.racing_target_source == 'fsd' and self.fsd_planner is not None))
 
-        if self.mode == 'RACING_LINE' and self.racing_line is not None and recovery_state_at_start == 'NORMAL':
+        if follow_racing_line and recovery_state_at_start == 'NORMAL':
             if cfg.racing_target_source == 'perception':
                 target_x, target_y, target_speed, used = self.racing_line.perception_target(
                     self.pose, self.current_v, self.lap_timer.lap_count, tri_pts, tri_widths,
@@ -542,10 +567,16 @@ class FSDAutonomousRacingPilot(Node):
             target_speed = cfg.crawl_speed
             min_corner_speed = cfg.crawl_min_corner_speed
         else:
-            target_x, target_y, self.in_recovery = select_cone_target(
-                tri_pts, self.local_left_cones, self.local_right_cones, self.frontal_hazards,
-                self.current_v, self.recorded_centerline, self.pose, cfg,
-                recording_closed=(self.mode != 'RECONHECIMENTO' or cfg.v1_no_cone_fallback != 'arc'))
+            if self.fsd_planner is not None:
+                fsd_target = self.fsd_planner.target(self.pose, lookahead_cones(self.current_v, cfg), now)
+                self.fsd_stats['used' if fsd_target is not None else 'fallback'] += 1
+            if fsd_target is not None:
+                (target_x, target_y), self.in_recovery = fsd_target, False
+            else:
+                target_x, target_y, self.in_recovery = select_cone_target(
+                    tri_pts, self.local_left_cones, self.local_right_cones, self.frontal_hazards,
+                    self.current_v, self.recorded_centerline, self.pose, cfg,
+                    recording_closed=(self.mode != 'RECONHECIMENTO' or cfg.v1_no_cone_fallback != 'arc'))
             if not self.in_recovery:
                 self._last_percep_target = (target_x, target_y, now)
             if self.mode in ('RECONHECIMENTO', 'OTIMIZANDO'):
@@ -573,11 +604,18 @@ class FSDAutonomousRacingPilot(Node):
                                                    steer_applied=self.measured_steer, mode=cfg.kus_estimator)
 
         # 5. Velocidade (G-G / trail braking)
-        if self.mode == 'RACING_LINE' and self.racing_line is not None:
+        if follow_racing_line:
             kappa_ahead, dist_ahead = self.racing_line.upcoming_curvature(start_dist=0.8, max_dist=7.5)
         else:
-            kappa_ahead, dist_ahead = estimate_upcoming_curvature(tri_pts, start_dist=1.0, end_dist=6.5,
-                                                                  kappa_cap=cfg.curvature_cap)
+            upcoming = None
+            if fsd_target is not None:
+                upcoming = self.fsd_planner.upcoming_curvature(self.pose, now, start_dist=1.0, end_dist=6.5,
+                                                               kappa_cap=cfg.curvature_cap)
+            if upcoming is not None:
+                kappa_ahead, dist_ahead = upcoming
+            else:
+                kappa_ahead, dist_ahead = estimate_upcoming_curvature(tri_pts, start_dist=1.0, end_dist=6.5,
+                                                                      kappa_cap=cfg.curvature_cap)
             ld_sq = target_x ** 2 + target_y ** 2
             pred_curvature = 2.0 * abs(target_y) / max(0.5, ld_sq)
             if kappa_ahead <= cfg.curvature_corner_threshold and pred_curvature > 0.05:
@@ -748,6 +786,13 @@ class FSDAutonomousRacingPilot(Node):
         kus_deg = ph.K_us * 9.81 * (180.0 / math.pi)
         lap = self.lap_timer.lap_count
 
+        if self.fsd_planner is not None:
+            st, fp = self.fsd_stats, self.fsd_planner
+            total = max(1, st['used'] + st['fallback'])
+            err = f" | último erro: {fp.last_error[:80]}" if fp.last_error else ""
+            self.get_logger().info(f"[FSD-PATH] alvo da biblioteca em {100 * st['used'] / total:.0f}% dos ciclos "
+                                   f"(fallback Delaunay {st['fallback']}) | falhas {fp.failures}{err}")
+            self.fsd_stats = {'used': 0, 'fallback': 0}
         if self.color_classifier is not None:
             cs = self.color_stats
             self.get_logger().info(f"[COR] azul={cs['blue']} amarelo={cs['yellow']} laranja={cs['orange']} indefinido={cs['none']}")

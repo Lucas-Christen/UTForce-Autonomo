@@ -106,3 +106,18 @@ def test_steer_lead_compensation_anticipates_ramp():
     a = ph0.compute_dynamic_steering(0.1, 3.0, 0.0, 0.3, dt=0.033)[0]
     b = make().compute_dynamic_steering(0.1, 3.0, 0.0, 0.3, dt=0.033)[0]
     assert a == b                                                  # desligado = comportamento identico
+
+
+def test_steer_lead_filter_attenuates_cycle_noise():
+    def run(tau):
+        ph = make()
+        ph.steer_lead_time = 0.3
+        ph.steer_lead_filter_tau = tau
+        ph.steer_slew_rate = 100.0
+        out = []
+        for i in range(60):
+            wz = 0.3 + (0.01 if i % 2 else -0.01)                   # ruido de IMU alternando a cada ciclo
+            out.append(ph.compute_dynamic_steering(0.1, 3.0, 0.0, wz, dt=0.033)[0])
+        tail = out[20:]
+        return max(abs(b - a) for a, b in zip(tail, tail[1:]))      # pior salto ciclo a ciclo
+    assert run(0.15) < 0.5 * run(0.0)                              # filtro corta o ruido amplificado pelo lead

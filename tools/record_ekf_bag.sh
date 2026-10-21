@@ -7,7 +7,7 @@ DURATION=300; OUT=""; GZ_ARGS=""; PILOT_PARAMS=""; PILOT_ARGS=""
 while [ $# -gt 0 ]; do case "$1" in --duration) DURATION="$2"; shift 2;; --out-dir) OUT="$2"; shift 2;; --gazebo-args) GZ_ARGS="$2"; shift 2;; --params) PILOT_PARAMS="$2"; shift 2;; --pilot-args) PILOT_ARGS="$2"; shift 2;; *) echo "arg? $1"; exit 2;; esac; done
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${OUT:-$REPO_DIR/.integration/bags/ekf_$(date +%Y%m%d-%H%M%S)}"; mkdir -p "$OUT"
-source /opt/ros/jazzy/setup.bash; source "${ROS2_WS:-$HOME/ros2_ws}/install/setup.bash"; export QT_QPA_PLATFORM=offscreen
+source /opt/ros/jazzy/setup.bash; source "${ROS2_WS:-$HOME/dev/ros2_ws}/install/setup.bash"; export QT_QPA_PLATFORM=offscreen
 if pgrep -f "gz sim" >/dev/null 2>&1; then echo "[abort] ja existe um 'gz sim' rodando (outra sessao publicaria /odom e contaminaria o teste)"; exit 3; fi
 PIDS=()
 cleanup() { for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill -INT "$p" 2>/dev/null; done; sleep 6

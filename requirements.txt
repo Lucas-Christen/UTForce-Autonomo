@@ -1,2 +1,6 @@
 numpy>=1.24.0
 scipy>=1.10.0
+# Planejador de caminho entre cones da FaSTTUBe (MIT), usado com path_planner: fsd. Commit fixado para reprodutibilidade.
+fsd-path-planning @ git+https://github.com/papalotis/ft-fsd-path-planning.git@1eb5ee2251c7e28a83fbfe2f9222d28f18e97887
+# numba >= 0.60 quebra no import com o python3-coverage 7.4 do Ubuntu 24.04 (coverage.types.Tracer ausente)
+numba<0.60

@@ -83,7 +83,12 @@ class VehiclePhysics:
         # Compensacao de avanco (lead) do atuador: delta_cmd = delta_des + tau * d(delta_des)/dt.
         # Telemetria de 2026-09-16 mediu ~0.6 s de atraso entre comando e angulo medido no Gazebo.
         self.steer_lead_time = 0.0
+        # Passa-baixa de 1a ordem na derivada do lead (s; 0 = sem filtro). Sem ele o termo amplifica o
+        # ruido ciclo a ciclo do delta desejado (sobretudo do delta_fb via IMU): em 2026-10-21, lead 0.3 s
+        # sem filtro piorou e_lat p95 de 0.48 para 0.61 m e triplicou a saturacao do feedback de guinada.
+        self.steer_lead_filter_tau = 0.15
         self._prev_delta_desired = 0.0
+        self._d_delta_filt = 0.0
 
         # =========================================================
         # [D] Cargas instantâneas nas 4 rodas
@@ -206,10 +211,14 @@ class VehiclePhysics:
         if self.steer_lead_time > 0.0:
             d_delta = (delta_desired - self._prev_delta_desired) / dt
             d_delta = max(-self.steer_slew_rate, min(self.steer_slew_rate, d_delta))
+            alpha = dt / (self.steer_lead_filter_tau + dt) if self.steer_lead_filter_tau > 0.0 else 1.0
+            self._d_delta_filt += alpha * (d_delta - self._d_delta_filt)
             self._prev_delta_desired = delta_desired
-            delta_desired = max(-delta_limit, min(delta_limit, delta_desired + self.steer_lead_time * d_delta))
+            delta_desired = max(-delta_limit, min(delta_limit,
+                                                  delta_desired + self.steer_lead_time * self._d_delta_filt))
         else:
             self._prev_delta_desired = delta_desired
+            self._d_delta_filt = 0.0
 
         # [C] Limitador de Slew Rate do Atuador da Direção:
         # O motor do volante move no máximo self.steer_slew_rate rad/s

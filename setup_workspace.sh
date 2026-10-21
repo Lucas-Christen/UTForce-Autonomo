@@ -6,7 +6,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WS_DIR="${ROS2_WS:-$HOME/ros2_ws}"
+WS_DIR="${ROS2_WS:-$HOME/dev/ros2_ws}"
 LINK_NAME="formula_student_driverless"
 
 echo "🏎️  Configurando o workspace Formula Student Driverless..."
