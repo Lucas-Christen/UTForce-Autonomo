@@ -1,6 +1,6 @@
 """Mapa global de cones (sem duplicatas) e memoria espacial de curto prazo (ponto cego do bico)."""
 import math
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from ..geometry import global_to_local, local_to_global
 
@@ -9,22 +9,86 @@ MappedCone = Tuple[float, float, str]
 
 
 class GlobalConeMap:
-    """Lista de cones em odom. Cones a < merge_radius sao fundidos por media exponencial."""
+    """Lista de cones em odom. Cones a < merge_radius sao fundidos por media exponencial.
 
-    def __init__(self, merge_radius: float = 1.0, alpha_new: float = 0.2):
+    Cada cone acumula votos de cor (camera) em paralelo: uma leitura isolada erra, a maioria de varias
+    leituras de angulos/distancias diferentes e confiavel. color_at() devolve a cor so com votos suficientes.
+    """
+
+    def __init__(self, merge_radius: float = 1.0, alpha_new: float = 0.2,
+                 color_min_votes: float = 2.0, color_min_ratio: float = 0.7):
         self.merge_radius = merge_radius
         self.alpha_new = alpha_new
+        self.color_min_votes = color_min_votes
+        self.color_min_ratio = color_min_ratio
         self.cones: List[MappedCone] = []
+        self.votes: List[Dict[str, float]] = []
+        # votos de cor vistos pela camera longe, antes do cone entrar no mapa (gx, gy, cor, peso)
+        self.pending_colors: List[Tuple[float, float, str, float]] = []
+        self.pending_max = 3000
 
-    def add(self, gx: float, gy: float, side: str) -> None:
+    def add(self, gx: float, gy: float, side: str, color: Optional[str] = None, weight: float = 1.0) -> int:
+        """Funde/insere o cone e soma um voto de cor (se houver). Devolve o indice do cone no mapa."""
         gx, gy = float(gx), float(gy)
         for i, (mgx, mgy, mside) in enumerate(self.cones):
             if math.hypot(mgx - gx, mgy - gy) < self.merge_radius:
                 new_x = float((1.0 - self.alpha_new) * mgx + self.alpha_new * gx)
                 new_y = float((1.0 - self.alpha_new) * mgy + self.alpha_new * gy)
                 self.cones[i] = (new_x, new_y, mside)
-                return
+                self._vote(i, color, weight)
+                return i
         self.cones.append((gx, gy, side))
+        self.votes.append({})
+        i = len(self.cones) - 1
+        self._vote(i, color, weight)
+        if self.pending_colors:
+            keep = []
+            for px, py, pc, pw in self.pending_colors:
+                if math.hypot(px - gx, py - gy) < self.merge_radius:
+                    self._vote(i, pc, pw)
+                else:
+                    keep.append((px, py, pc, pw))
+            self.pending_colors = keep
+        return i
+
+    def add_color_observation(self, gx: float, gy: float, color: str, weight: float = 1.0,
+                              radius: Optional[float] = None) -> None:
+        """Voto de cor com posicao aproximada (camera, longe): vai ao cone do mapa mais proximo ou fica pendente."""
+        radius = self.merge_radius if radius is None else radius
+        best_i, best_d = -1, radius
+        for i, (mgx, mgy, _s) in enumerate(self.cones):
+            d = math.hypot(mgx - gx, mgy - gy)
+            if d < best_d:
+                best_i, best_d = i, d
+        if best_i >= 0:
+            self._vote(best_i, color, weight)
+        else:
+            self.pending_colors.append((float(gx), float(gy), color, weight))
+            if len(self.pending_colors) > self.pending_max:
+                del self.pending_colors[:len(self.pending_colors) - self.pending_max]
+
+    def _vote(self, i: int, color: Optional[str], weight: float) -> None:
+        if color and weight > 0.0:
+            self.votes[i][color] = self.votes[i].get(color, 0.0) + weight
+
+    def color_of_index(self, i: int) -> Optional[str]:
+        v = self.votes[i]
+        if not v:
+            return None
+        best = max(v, key=v.get)
+        total = sum(v.values())
+        if v[best] < self.color_min_votes or v[best] < self.color_min_ratio * total:
+            return None
+        return best
+
+    def color_at(self, x: float, y: float, radius: float = 0.3) -> Optional[str]:
+        """Cor votada do cone do mapa mais proximo de (x, y) (mesma interface do oraculo WorldConeColors)."""
+        best_i, best_d = -1, radius
+        for i, (mgx, mgy, _s) in enumerate(self.cones):
+            d = math.hypot(mgx - x, mgy - y)
+            if d < best_d:
+                best_i, best_d = i, d
+        return self.color_of_index(best_i) if best_i >= 0 else None
 
     def __len__(self) -> int:
         return len(self.cones)

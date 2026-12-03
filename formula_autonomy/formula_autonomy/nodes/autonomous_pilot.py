@@ -45,7 +45,7 @@ from formula_autonomy.geometry import (
     steer_to_yaw_rate,
     yaw_from_quaternion,
 )
-from formula_autonomy.perception.cone_color import ConeColorClassifier, fuse_side
+from formula_autonomy.perception.cone_color import ConeColorClassifier, bgr_to_hsv, detect_cone_blobs, fuse_side
 from formula_autonomy.perception import (
     ConeDetector,
     GlobalConeMap,
@@ -423,20 +423,41 @@ class FSDAutonomousRacingPilot(Node):
         self.last_image = (arr, msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9)
 
     def classify_sides_by_color(self, det):
-        """P4: reatribui esquerda/direita pela cor da camera quando ha imagem recente e confiavel."""
+        """P4: reatribui esquerda/direita pela cor da camera quando ha imagem recente e confiavel.
+
+        Devolve (left, right, cores) com cores = {(cx, cy): 'blue'|'yellow'|'orange'} das leituras confiaveis,
+        que viram votos no mapa global (a cor de um cone so e usada pelo planejador apos varias leituras)."""
         if self.color_classifier is None or self.last_image is None:
-            return det.left, det.right
+            return det.left, det.right, {}
         img, stamp = self.last_image
         if abs(self.now_sec() - stamp) > self.cfg.camera_color_max_age:
-            return det.left, det.right
+            return det.left, det.right, {}
         cones = [(c, 'left') for c in det.left] + [(c, 'right') for c in det.right]
         offset = self.detector.p.sensor_x_offset
-        results = self.color_classifier.classify(img, [(cx + offset, cy) for (cx, cy), _ in cones])
-        left, right = [], []
+        hsv = bgr_to_hsv(img)
+        results = self.color_classifier.classify(img, [(cx + offset, cy) for (cx, cy), _ in cones], hsv=hsv)
+        # cones coloridos vistos so pela camera (longe, fora do alcance do LiDAR): votos para o mapa global
+        if self.has_odom:
+            x, y, yaw = self.pose
+            for b in detect_cone_blobs(img, self.color_classifier.cam, hsv=hsv):
+                gx, gy = local_to_global(x, y, yaw, b['x'] - offset, b['y'])
+                self.cone_map.add_color_observation(gx, gy, b['color'])
+                self.color_stats['far'] = self.color_stats.get('far', 0) + 1
+        left, right, colors = [], [], {}
         for ((cx, cy), geo_side), res in zip(cones, results):
             self.color_stats[res['color'] or 'none'] += 1
+            if res['color']:
+                colors[(cx, cy)] = res['color']
             (left if fuse_side(res['color'], geo_side) == 'left' else right).append((cx, cy))
-        return sorted(left, key=lambda q: q[0]), sorted(right, key=lambda q: q[0])
+        return sorted(left, key=lambda q: q[0]), sorted(right, key=lambda q: q[0]), colors
+
+    def cone_color_source(self):
+        """Cor dos cones para o planejador FSD: oraculo do mundo (so sim) > votos da camera no mapa > nenhuma."""
+        if self.world_colors is not None:
+            return self.world_colors.color_at
+        if self.color_classifier is not None:
+            return self.cone_map.color_at
+        return None
 
     def lidar_callback(self, msg: PointCloud2):
         try:
@@ -451,7 +472,7 @@ class FSDAutonomousRacingPilot(Node):
             self.local_right_cones = []
             return
 
-        self.local_left_cones, self.local_right_cones = self.classify_sides_by_color(det)
+        self.local_left_cones, self.local_right_cones, cam_colors = self.classify_sides_by_color(det)
         self.frontal_hazards = det.frontal_hazards
 
         if self.has_odom:
@@ -460,7 +481,7 @@ class FSDAutonomousRacingPilot(Node):
             for side, cones in (('left', self.local_left_cones), ('right', self.local_right_cones)):
                 for lx, ly in cones:
                     gx, gy = local_to_global(x, y, yaw, lx, ly)
-                    self.cone_map.add(gx, gy, side)
+                    self.cone_map.add(gx, gy, side, cam_colors.get((lx, ly)))
                     self.spatial_memory.remember_local(*self.memory_pose, lx, ly, now, side)
                     if self.cfg.use_landmark_correction and 0.8 < lx < 10.0:
                         self.landmarks.observe(gx, gy, side, now)
@@ -527,7 +548,7 @@ class FSDAutonomousRacingPilot(Node):
         tri_pts, tri_widths = self.update_delaunay_triangulation()
         if self.fsd_planner is not None:
             self.fsd_planner.request(self.cone_map.cones, self.pose, now,
-                                     color_of=self.world_colors.color_at if self.world_colors else None)
+                                     color_of=self.cone_color_source())
         recovery_state_at_start = self.recovery.state
         fsd_target = None
         follow_racing_line = (self.mode == 'RACING_LINE' and self.racing_line is not None
@@ -795,7 +816,9 @@ class FSDAutonomousRacingPilot(Node):
             self.fsd_stats = {'used': 0, 'fallback': 0}
         if self.color_classifier is not None:
             cs = self.color_stats
-            self.get_logger().info(f"[COR] azul={cs['blue']} amarelo={cs['yellow']} laranja={cs['orange']} indefinido={cs['none']}")
+            n_col = sum(1 for i in range(len(self.cone_map)) if self.cone_map.color_of_index(i))
+            self.get_logger().info(f"[COR] leituras: azul={cs['blue']} amarelo={cs['yellow']} laranja={cs['orange']} "
+                                   f"indefinido={cs['none']} longe={cs.get('far', 0)} | mapa: {n_col}/{len(self.cone_map)} cones com cor")
         if self.mode == 'RACING_LINE':
             self.get_logger().info(
                 f"🏎️  [RACING LINE (V{lap+1})] Vel: {speed_kmh:4.1f} km/h | G-G: {g_tot:.2f}G (Lat: {g_lat:+.2f}G) "

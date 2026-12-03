@@ -43,3 +43,21 @@ def test_fuse_side_prefers_reliable_color():
     assert fuse_side('yellow', 'left') == 'right'
     assert fuse_side(None, 'left') == 'left' and fuse_side('orange', 'right') == 'right'
     assert classify_roi(np.zeros((0, 0, 3))) == (None, 0.0)
+
+
+def test_blob_detection_estimates_ground_position_beyond_lidar_range():
+    from formula_autonomy.perception.cone_color import detect_cone_blobs
+    cam = CameraModel()
+    img = np.full((360, 640, 3), (60, 60, 60), dtype=np.uint8)
+    for x, y, bgr in ((12.0, 1.6, (235, 90, 15)), (9.0, -1.6, (15, 215, 240))):
+        u, v_base, _ = cam.project(x, y, -0.98)                  # base do cone no solo
+        _, v_top, _ = cam.project(x, y, -0.98 + 0.30)
+        top, bottom = int(round(v_top)), int(round(v_base))       # linhas [top, bottom): base toca o solo em v_base
+        for r in range(top, bottom):                              # triangulo: largura cresce para baixo
+            half = max(1, int((r - top + 1) * 0.4))
+            img[r, int(u) - half:int(u) + half + 1] = bgr
+    blobs = sorted(detect_cone_blobs(img, cam), key=lambda b: b['x'])
+    assert [b['color'] for b in blobs] == ['yellow', 'blue']
+    # 1 px na base ~ 10 % da distancia a 9-12 m (camera a 0.26 m do solo): tolerancia de 15 %
+    assert abs(blobs[0]['x'] - 9.0) < 0.15 * 9.0 and abs(blobs[0]['y'] + 1.6) < 0.3
+    assert abs(blobs[1]['x'] - 12.0) < 0.15 * 12.0 and abs(blobs[1]['y'] - 1.6) < 0.4
