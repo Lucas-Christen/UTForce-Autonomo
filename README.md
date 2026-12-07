@@ -8,6 +8,16 @@ Simulação física e piloto autônomo de um protótipo Formula Student Driverle
 | `formula_gazebo` | `ament_python` | mundo de cones (`track.sdf`), launch do Gazebo, ponte `ros_gz_bridge` (YAML), TF de odometria, simulador cinemático para RViz |
 | `formula_autonomy` | `ament_python` | piloto autônomo: percepção LiDAR, Delaunay, racing line, dinâmica veicular, anti-stuck; parâmetros em YAML; 37 testes `pytest` |
 
+## 📚 Documentação
+
+A documentação técnica completa está em [`docs/`](docs/), uma cópia das notas do cofre Obsidian do projeto:
+
+- **Comece por aqui:** [Visão Geral](docs/%F0%9F%8F%8E%EF%B8%8F%20Formula%20Student%20Driverless%20%28FSD%29%20-%20Simulacao%20ROS%202%20e%20Piloto%20Autonomo%20-%20Visao%20Geral.md), com o mapa de todas as notas.
+- **Comandos prontos** (pistas, missões, planejador FSD, cor pela câmera, testes): [Comandos de Execução](docs/01%20-%20Arquitetura%20%26%20Setup/%E2%8C%A8%EF%B8%8F%20Comandos%20de%20Execucao%20-%20Pistas%2C%20Missoes%20e%20Testes.md).
+- **Instalação e troubleshooting:** [Setup e Execução](docs/01%20-%20Arquitetura%20%26%20Setup/%F0%9F%9A%80%20Setup%20e%20Execucao%20da%20Simulacao%20FSD%20%28ROS%202%20Jazzy%20%2B%20Gazebo%20Harmonic%29.md).
+
+A pasta também abre como cofre no Obsidian. A fonte é o cofre: para atualizar `docs/` depois de editar as notas, rode `python3 tools/sync_vault_docs.py <pasta_do_cofre> --attachments <pasta_de_anexos>` (converte os links `[[...]]` em links Markdown).
+
 ---
 
 ## 📂 Estrutura
@@ -16,7 +26,7 @@ Simulação física e piloto autônomo de um protótipo Formula Student Driverle
 formula_student_driverless/
 ├── setup_workspace.sh              # bootstrap: ROS check → deps → symlink em ~/ros2_ws/src → colcon build
 ├── requirements.txt / requirements-dev.txt
-├── docs/preview_formula_sensors.png
+├── docs/                          # documentação técnica (cópia do cofre Obsidian; ver 📚 Documentação)
 ├── tools/convert_stl_to_binary.py  # utilitário usado para converter os meshes ASCII → binário
 │
 ├── formula_description/

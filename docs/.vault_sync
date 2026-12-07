@@ -1,0 +1,21 @@
+🏎️ Formula Student Driverless (FSD) - Simulacao ROS 2 e Piloto Autonomo - Visao Geral.md
+01 - Arquitetura & Setup/⌨️ Comandos de Execucao - Pistas, Missoes e Testes.md
+01 - Arquitetura & Setup/🚀 Setup e Execucao da Simulacao FSD (ROS 2 Jazzy + Gazebo Harmonic).md
+01 - Arquitetura & Setup/🧱 Estrutura do Pacote formula_description (CMake, package.xml e setup_workspace.sh).md
+02 - Modelo & Simulacao/🌐 Launch do Gazebo, Ponte ros_gz_bridge e Arvore TF (gazebo.launch.py).md
+02 - Modelo & Simulacao/🏁 Pista de Cones FSD e Mundo Gazebo (track.sdf).md
+02 - Modelo & Simulacao/👁️ Visualizacao RViz2 e Camera Onboard com HUD (formula.rviz e camera_viewer.py).md
+02 - Modelo & Simulacao/🚗 Modelo URDF-Xacro do Monoposto FSD (formula.urdf.xacro).md
+03 - Percepcao & Planejamento/👀 Pipeline de Percepcao LiDAR 3D e Clusterizacao de Cones (lidar_callback).md
+03 - Percepcao & Planejamento/📈 Otimizador de Racing Line por Curvatura Minima e Perfil G-G (racing_line_optimizer.py).md
+03 - Percepcao & Planejamento/🔺 Triangulacao de Delaunay da Pista e Centerline Topologica (track_triangulator.py).md
+04 - Controle & Dinamica Veicular/⚙️ Dinamica Veicular - Circulo de Kamm, K_us, Yaw Rate e Trail Braking (vehicle_physics.py).md
+04 - Controle & Dinamica Veicular/🕹️ Controlador Ackermann Cinematico e Nos Auxiliares FSD (car_controller.py e odom_to_tf.py).md
+04 - Controle & Dinamica Veicular/🛡️ Seguranca Multicamadas e Anti-Stuck FSD (Anel de Proximidade, Memoria Espacial e K-Turn).md
+04 - Controle & Dinamica Veicular/🧠 Piloto Autonomo FSD - Control Loop, Modos de Volta e Pure Pursuit (autonomous_pilot.py).md
+05 - Analise & Referencia/📚 Glossario FSD e Fundamentos Matematicos do Piloto Autonomo.md
+05 - Analise & Referencia/🔍 Analise Critica do Projeto FSD - Inconsistencias, Riscos e Melhorias Sugeridas.md
+05 - Analise & Referencia/🔗 Plano Sim-para-Carro - Pilha de Localizacao Unica sobre a Telemetria CAN (v2.4).md
+05 - Analise & Referencia/🗺️ Roadmap de Evolucao FSD - Planos de Implementacao (v2.2 a v3).md
+05 - Analise & Referencia/🚧 Registro de Implementacao v2.2 - Planos P0 a P5 Executados.md
+img/fsd_preview_formula_sensors.png
