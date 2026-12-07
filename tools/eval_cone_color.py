@@ -21,7 +21,7 @@ import sensor_msgs_py.point_cloud2 as pc2
 from PIL import Image, ImageDraw
 
 from formula_autonomy.perception.cone_detector import ConeDetector
-from formula_autonomy.perception.cone_color import ConeColorClassifier, detect_cone_blobs, bgr_to_hsv
+from formula_autonomy.perception.cone_color import ConeColorClassifier, detect_cone_blobs
 from formula_autonomy.perception.world_cone_colors import WorldConeColors
 from formula_autonomy.perception.cone_map import GlobalConeMap
 from formula_autonomy.geometry import local_to_global, global_to_local, yaw_from_quaternion
