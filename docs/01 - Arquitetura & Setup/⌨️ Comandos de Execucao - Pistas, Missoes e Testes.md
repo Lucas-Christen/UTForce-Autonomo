@@ -36,14 +36,14 @@ source /opt/ros/jazzy/setup.bash && cd ~/dev/ros2_ws && colcon build && source i
 
 ## 🏁 Pistas disponíveis
 
-| `world:=` | Pista | Comprimento | Largura | Raio mín. | Situação |
-|---|---|---|---|---|---|
-| `track` (padrão) | Pista original | — | — | — | ✅ 5 voltas, melhor 46,2 s |
-| `autocross_a` | Curva larga, chicane, slalom, hairpin R≈4,5 m | 185 m | 3,2 m | 4,4 m | ✅ com planejador FSD (ver abaixo) |
-| `oval` | 2 retas + 2 semicírculos | 120 m | 3,6 m | 8,0 m | ✅ |
-| `oval_dyn` | Oval com cones **não estáticos** (para `scoring:=true`) | 120 m | 3,6 m | 8,0 m | ⚠️ lento (RTF 0,2–0,3) |
-| `skidpad` | “8” com círculos R=9,125 m | 180 m | 3,0 m | 9,1 m | ⚠️ abre, mas falta a lógica de percurso do skidpad |
-| `acceleration` | Reta de 75 m + 100 m de frenagem | 180 m | 3,0 m | — | ⚠️ abre, mas falta a lógica de percurso da prova |
+| `world:=`        | Pista                                                   | Comprimento | Largura | Raio mín. | Situação                                           |
+| ---------------- | ------------------------------------------------------- | ----------- | ------- | --------- | -------------------------------------------------- |
+| `track` (padrão) | Pista original                                          | —           | —       | —         | ✅ 5 voltas, melhor 46,2 s                          |
+| `autocross_a`    | Curva larga, chicane, slalom, hairpin R≈4,5 m           | 185 m       | 3,2 m   | 4,4 m     | ✅ com planejador FSD (ver abaixo)                  |
+| `oval`           | 2 retas + 2 semicírculos                                | 120 m       | 3,6 m   | 8,0 m     | ✅                                                  |
+| `oval_dyn`       | Oval com cones **não estáticos** (para `scoring:=true`) | 120 m       | 3,6 m   | 8,0 m     | ⚠️ lento (RTF 0,2–0,3)                             |
+| `skidpad`        | “8” com círculos R=9,125 m                              | 180 m       | 3,0 m   | 9,1 m     | ⚠️ abre, mas falta a lógica de percurso do skidpad |
+| `acceleration`   | Reta de 75 m + 100 m de frenagem                        | 180 m       | 3,0 m   | —         | ⚠️ abre, mas falta a lógica de percurso da prova   |
 
 ## 🚗 Rodar com a janela aberta (2 terminais)
 
